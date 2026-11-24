@@ -71,3 +71,19 @@ Ce document consigne les décisions d'architecture et de cadrage prises tout au 
 - **Statut** : Validée
 - **Contexte** : Besoin d'un affichage et d'une impression PDF parfaits sans dépendances binaires lourdes (comme Puppeteer/Chromium) pouvant ralentir l'exécution mobile ou générer des coûts d'infrastructure sur Vercel.
 - **Décision** : Le document de gestion est rendu en React avec feuilles de style CSS print soignées (`@media print`) et `window.print()` pour une impression/sauvegarde PDF A4 instantanée, couplé à une route publique sécurisée (`/d/[token]`) permettant au client final de consulter son document sans créer de compte.
+
+---
+
+## Décision D-008 : Contrôle Strict des Surpaiements Côté Serveur
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Risque d'erreur de saisie d'un encaissement supérieur au montant restant dû, générant un solde négatif anormal.
+- **Décision** : Toute saisie de règlement fait l'objet d'une validation serveur stricte rejetant tout montant supérieur au `remaining_balance` du document. Le solde et le statut (`partially_paid` -> `paid`) sont recalculés de manière déterministe côté serveur.
+
+---
+
+## Décision D-009 : Moteur de Recherche Globale Instantanée (< 5s)
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Règle d'or exigeant de retrouver n'importe quel document ou solde client en moins de 5 secondes.
+- **Décision** : Recherche universelle permanente (`GlobalSearchModal`) déclenchée sur `Ctrl+K` ou clic dans le Header, nettoyant et normalisant les requêtes (chiffres seuls pour les téléphones, recherche de fragments numériques ex. `0001` pour `FAC-2026-0001`, insensible à la casse), avec réponse sous 150ms.

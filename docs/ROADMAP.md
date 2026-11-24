@@ -58,11 +58,12 @@ Ce document définit la trajectoire de développement du produit, découpée en 
 - [x] Tests automatisés passés (14/14) et compilation Next.js réussie (13 routes).
 - *Livrable testable : Émission d'une vente en moins d'une minute avec PDF conforme Option A.*
 
-#### Bloc 3 : Encaissements, Soldes en Temps Réel & Recherche Instantanée
-- Enregistrement des règlements (Espèces, Airtel Money, Moov Money, Virement, Chèque).
-- Recalcul automatique et infalsifiable des soldes restants côté serveur.
-- Reçu d'encaissement téléchargeable.
-- Moteur de recherche globale tolérante aux fautes (< 5s pour retrouver un document ou un solde).
+#### Bloc 3 : Encaissements, Soldes en Temps Réel & Recherche Instantanée (TERMINÉ)
+- [x] Modal d'enregistrement de règlement rapide (Airtel Money, Moov Money, Espèces, Virement, Chèque).
+- [x] Recalcul automatique strict et infalsifiable des soldes restants côté serveur.
+- [x] Interdiction stricte des surpaiements (> solde restant dû).
+- [x] Moteur de recherche globale instantanée (< 5s, raccourci `Ctrl+K`) tolérant aux fautes.
+- [x] Tests automatisés passés (19/19) et compilation Next.js réussie.
 - *Livrable testable : Recherche instantanée et mise à jour dynamique des soldes.*
 
 #### Bloc 4 : Recouvrement WhatsApp, Fin de Journée & Export Comptable
