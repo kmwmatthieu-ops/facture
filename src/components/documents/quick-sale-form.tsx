@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,6 +48,48 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
       unit_price: 0,
     },
   ]);
+
+  // Restauration du brouillon local en cas de coupure réseau
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('im_quick_sale_draft');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.items && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          setItems(parsed.items);
+        }
+        if (parsed.clientId) setClientId(parsed.clientId);
+        if (parsed.saleType) setSaleType(parsed.saleType);
+        if (parsed.notes) setNotes(parsed.notes);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Sauvegarde automatique du brouillon
+  useEffect(() => {
+    try {
+      if (items.some(it => it.description || it.unit_price > 0)) {
+        localStorage.setItem(
+          'im_quick_sale_draft',
+          JSON.stringify({ items, clientId, saleType, notes })
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }, [items, clientId, saleType, notes]);
+
+  const handleClearDraft = () => {
+    try {
+      localStorage.removeItem('im_quick_sale_draft');
+      setItems([{ product_id: null, description: '', quantity: 1, unit: 'unité', unit_price: 0 }]);
+      setNotes('');
+    } catch {
+      // ignore
+    }
+  };
 
   // Calculs en temps réel
   const subtotal = items.reduce((acc, item) => acc + (Math.max(0, item.quantity) * Math.max(0, item.unit_price)), 0);
@@ -144,6 +186,11 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
       if (res.error) {
         setError(res.error);
       } else if (res.document) {
+        try {
+          localStorage.removeItem('im_quick_sale_draft');
+        } catch {
+          // ignore
+        }
         router.push(`/documents/${res.document.id}`);
       }
     });
