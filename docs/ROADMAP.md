@@ -41,11 +41,12 @@ Ce document définit la trajectoire de développement du produit, découpée en 
 
 ### Étape 3 : Construction du Premier MVP (Bloc par Bloc)
 
-#### Bloc 1 : Socle, Multi-tenant, Profil & Clients
-- Configuration Supabase (Auth, DB, RLS).
-- Modèle d'entreprise (coordonnées, NIF, RCCM, logo, coordonnées Mobile Money).
-- Gestion des utilisateurs et rôles (Gérant, Comptable, Commercial).
-- Gestion des clients express (< 10s, détection doublons, fiche solde).
+#### Bloc 1 : Socle, Multi-tenant, Profil & Clients (TERMINÉ)
+- [x] Configuration Supabase (Auth, DB, RLS).
+- [x] Modèle d'entreprise (coordonnées, NIF, RCCM, logo, coordonnées Mobile Money).
+- [x] Gestion des utilisateurs et rôles (Gérant, Comptable, Commercial).
+- [x] Gestion des clients express (< 10s, détection doublons, fiche solde).
+- [x] Tests automatisés passés (9/9) et compilation Next.js 15 vérifiée.
 - *Livrable testable : Création de compte, invitations d'équipe, saisie de clients sur mobile.*
 
 #### Bloc 2 : Ventes Rapides, Numérotation & Documents de Gestion
