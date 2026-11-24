@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { quickSaleSchema, type QuickSaleData } from '@/lib/validations/document';
+import { recordPaymentSchema, type RecordPaymentData } from '@/lib/validations/payment';
 import { revalidatePath } from 'next/cache';
 
 export interface DocumentWithDetails {
@@ -267,4 +268,79 @@ export async function getDocumentById(id: string) {
 
 export async function getDocumentByShareToken(token: string) {
   return mockDocuments.find(d => d.public_share_token === token);
+}
+
+export async function recordPaymentAction(data: RecordPaymentData) {
+  const parsed = recordPaymentSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || 'Données invalides' };
+  }
+
+  const doc = mockDocuments.find(d => d.id === parsed.data.document_id || d.document_number === parsed.data.document_id);
+  if (!doc) {
+    return { error: 'Document introuvable.' };
+  }
+
+  if (doc.status === 'cancelled') {
+    return { error: 'Impossible d’enregistrer un règlement sur un document annulé.' };
+  }
+
+  if (doc.remaining_balance <= 0) {
+    return { error: 'Ce document est déjà intégralement soldé.' };
+  }
+
+  const paymentAmount = Math.round(parsed.data.amount);
+  if (paymentAmount > doc.remaining_balance) {
+    return {
+      error: `Le montant (${paymentAmount} FCFA) dépasse le solde restant dû (${doc.remaining_balance} FCFA). Les surpaiements sont interdits.`,
+    };
+  }
+
+  const newPayment = {
+    id: crypto.randomUUID(),
+    amount: paymentAmount,
+    payment_method: parsed.data.payment_method,
+    payment_date: parsed.data.payment_date,
+    reference: parsed.data.reference || 'Règlement direct',
+  };
+
+  doc.payments.push(newPayment);
+  doc.total_paid += paymentAmount;
+  doc.remaining_balance = Math.max(0, doc.total_ttc - doc.total_paid);
+
+  if (doc.remaining_balance <= 0) {
+    doc.status = 'paid';
+  } else {
+    doc.status = 'partially_paid';
+  }
+
+  revalidatePath(`/documents/${doc.id}`);
+  revalidatePath('/documents');
+  revalidatePath('/clients');
+  revalidatePath('/creances');
+  revalidatePath('/');
+
+  return { success: true, payment: newPayment, document: doc };
+}
+
+export async function globalSearchAction(query: string) {
+  if (!query || query.trim().length < 2) {
+    return { clients: [], documents: [] };
+  }
+
+  const q = query.trim().toLowerCase();
+  const cleanQ = q.replace(/[^0-9]/g, '');
+
+  // Recherche dans les documents
+  const matchedDocs = mockDocuments.filter(d => {
+    const numMatch = d.document_number.toLowerCase().includes(q) || (cleanQ.length > 0 && d.document_number.replace(/[^0-9]/g, '').includes(cleanQ));
+    const clientMatch = d.client_name.toLowerCase().includes(q);
+    const phoneMatch = cleanQ.length >= 4 && d.client_phone.replace(/[^0-9]/g, '').includes(cleanQ);
+    const amountMatch = d.total_ttc.toString() === q || d.remaining_balance.toString() === q;
+    return numMatch || clientMatch || phoneMatch || amountMatch;
+  });
+
+  return {
+    documents: matchedDocs.slice(0, 5),
+  };
 }

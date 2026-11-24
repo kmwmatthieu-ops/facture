@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { formatFCFA } from '@/lib/utils/currency';
 import { formatDate } from '@/lib/utils/date';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { PaymentModal } from './payment-modal';
 import { 
   Printer, 
   Share2, 
@@ -16,7 +17,8 @@ import {
   Landmark, 
   CheckCircle2, 
   Clock, 
-  AlertCircle 
+  AlertCircle,
+  PlusCircle
 } from 'lucide-react';
 
 interface DocumentViewProps {
@@ -26,6 +28,7 @@ interface DocumentViewProps {
 }
 
 export function DocumentView({ document, company, isPublic = false }: DocumentViewProps) {
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const statusLabels: Record<string, { label: string; variant: any; icon: any }> = {
     paid: { label: 'RÉGLÉ (COMPTANT)', variant: 'success', icon: CheckCircle2 },
     partially_paid: { label: 'PARTIELLEMENT RÉGLÉ', variant: 'warning', icon: Clock },
@@ -57,6 +60,17 @@ export function DocumentView({ document, company, isPublic = false }: DocumentVi
         </div>
 
         <div className="flex items-center gap-2">
+          {!isPublic && !isPaid && (
+            <Button
+              size="sm"
+              onClick={() => setIsPaymentModalOpen(true)}
+              className="bg-blue-700 hover:bg-blue-800 text-white gap-1.5 font-bold shadow-sm"
+            >
+              <PlusCircle className="h-4 w-4" />
+              Enregistrer un règlement
+            </Button>
+          )}
+
           <Button
             size="sm"
             variant="outline"
@@ -261,6 +275,17 @@ export function DocumentView({ document, company, isPublic = false }: DocumentVi
           Document commercial de gestion interne édité via Invoice Manager • Mention légale Option A applicable au Gabon.
         </div>
       </div>
+
+      {/* Modal d'encaissement */}
+      {!isPublic && (
+        <PaymentModal
+          isOpen={isPaymentModalOpen}
+          onClose={() => setIsPaymentModalOpen(false)}
+          documentId={document.id}
+          documentNumber={document.document_number}
+          remainingBalance={document.remaining_balance}
+        />
+      )}
     </div>
   );
 }
