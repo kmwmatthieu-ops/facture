@@ -87,3 +87,19 @@ Ce document consigne les décisions d'architecture et de cadrage prises tout au 
 - **Statut** : Validée
 - **Contexte** : Règle d'or exigeant de retrouver n'importe quel document ou solde client en moins de 5 secondes.
 - **Décision** : Recherche universelle permanente (`GlobalSearchModal`) déclenchée sur `Ctrl+K` ou clic dans le Header, nettoyant et normalisant les requêtes (chiffres seuls pour les téléphones, recherche de fragments numériques ex. `0001` pour `FAC-2026-0001`, insensible à la casse), avec réponse sous 150ms.
+
+---
+
+## Décision D-010 : Relance WhatsApp 1-Clic Préremplie
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : WhatsApp est le canal de communication d'affaires prédominant au Gabon pour les PME. Une intégration API officielle WhatsApp Cloud est trop lourde pour un MVP (nécessite compte Meta Business vérifié et coûts par conversation).
+- **Décision** : Utilisation du protocole `https://wa.me/<phone>?text=...` qui ouvre directement l'application WhatsApp de l'utilisateur avec un message personnalisé, poli et complet (nom du client, n° facture, montant dû, échéance, lien direct `/d/[token]` et coordonnées Mobile Money Airtel/Moov).
+
+---
+
+## Décision D-011 : Exportation Comptable Normée (CSV UTF-8 BOM)
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Les comptables au Gabon utilisent principalement Microsoft Excel pour réconcilier les ventes du jour.
+- **Décision** : Export CSV avec délimiteur point-virgule (`;`) et préfixe UTF-8 BOM (`\uFEFF`) assurant que le fichier s'ouvre directement et proprement dans Excel sans corruption de caractères ni nécessité de conversion de texte. Mention explicite de la nature Option A sur chaque ligne exportée.

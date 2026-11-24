@@ -66,11 +66,12 @@ Ce document définit la trajectoire de développement du produit, découpée en 
 - [x] Tests automatisés passés (19/19) et compilation Next.js réussie.
 - *Livrable testable : Recherche instantanée et mise à jour dynamique des soldes.*
 
-#### Bloc 4 : Recouvrement WhatsApp, Fin de Journée & Export Comptable
-- Tableau de bord débiteurs « Qui doit combien ? ».
-- Générateur de message de relance WhatsApp 1-clic prérempli.
-- Vue « Fin de journée » pour le contrôle comptable.
-- Export CSV / Excel du journal des ventes.
+#### Bloc 4 : Recouvrement WhatsApp 1-Clic, Fin de Journée & Export Compta (TERMINÉ)
+- [x] Vue synthétique « Qui doit combien ? » (`/creances`) avec tri par ancienneté du retard.
+- [x] Bouton de relance WhatsApp 1-clic générant un message poli personnalisé avec lien de document.
+- [x] Vue « Fin de journée » pour le contrôle comptable immédiat des ventes et encaissements.
+- [x] Endpoint d'exportation comptable Excel / CSV normé (`/api/exports/sales`).
+- [x] Tests automatisés passés (23/23) et compilation Next.js réussie (15 routes).
 - *Livrable testable : Parcours complet du commercial et du comptable en conditions réelles.*
 
 ---
