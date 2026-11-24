@@ -55,3 +55,19 @@ Ce document consigne les décisions d'architecture et de cadrage prises tout au 
   1. Les devis sont reportés en V2 pour concentrer le premier MVP sur la vente directe comptant/crédit et les créances.
   2. L'import initial des données du pilote se fera via un modèle CSV simple / script de démarrage.
   3. Le partage et la relance en MVP s'appuient sur le bouton WhatsApp 1-clic (message prérempli + lien) et le PDF téléchargeable.
+
+---
+
+## Décision D-006 : Normalisation et Détection des Doublons Téléphoniques
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Au Gabon, les numéros sont saisis avec ou sans indicatif (`+241`, `077...`, `066...`, `77...`).
+- **Décision** : Comparaison systématique sur les 8 derniers chiffres numériques du numéro de téléphone pour détecter les doublons de manière infaillible.
+
+---
+
+## Décision D-007 : Génération PDF & Partage Public Sécurisé
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Besoin d'un affichage et d'une impression PDF parfaits sans dépendances binaires lourdes (comme Puppeteer/Chromium) pouvant ralentir l'exécution mobile ou générer des coûts d'infrastructure sur Vercel.
+- **Décision** : Le document de gestion est rendu en React avec feuilles de style CSS print soignées (`@media print`) et `window.print()` pour une impression/sauvegarde PDF A4 instantanée, couplé à une route publique sécurisée (`/d/[token]`) permettant au client final de consulter son document sans créer de compte.
