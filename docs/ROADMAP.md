@@ -49,12 +49,13 @@ Ce document définit la trajectoire de développement du produit, découpée en 
 - [x] Tests automatisés passés (9/9) et compilation Next.js 15 vérifiée.
 - *Livrable testable : Création de compte, invitations d'équipe, saisie de clients sur mobile.*
 
-#### Bloc 2 : Ventes Rapides, Numérotation & Documents de Gestion
-- Catalogue produits/services simplifié + saisie de lignes libres.
-- Formulaire de vente optimisé smartphone (< 1 min) : comptant ou crédit avec échéance et acompte.
-- Procédure de numérotation séquentielle sans trou.
-- Modèle de document de gestion avec mentions obligatoires Option A.
-- Génération PDF et aperçu web instantané.
+#### Bloc 2 : Ventes Rapides, Numérotation & Documents de Gestion (TERMINÉ)
+- [x] Catalogue produits/services simplifié + saisie de lignes libres.
+- [x] Formulaire de vente optimisé smartphone (< 1 min) : comptant ou crédit avec échéance et acompte.
+- [x] Procédure de numérotation séquentielle sans trou (`FAC-2026-XXXX`).
+- [x] Modèle de document de gestion avec mentions obligatoires Option A.
+- [x] Rendu d'impression/PDF direct et lien public de partage `/d/[token]`.
+- [x] Tests automatisés passés (14/14) et compilation Next.js réussie (13 routes).
 - *Livrable testable : Émission d'une vente en moins d'une minute avec PDF conforme Option A.*
 
 #### Bloc 3 : Encaissements, Soldes en Temps Réel & Recherche Instantanée
