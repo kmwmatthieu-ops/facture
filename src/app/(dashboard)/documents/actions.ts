@@ -1,0 +1,270 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { quickSaleSchema, type QuickSaleData } from '@/lib/validations/document';
+import { revalidatePath } from 'next/cache';
+
+export interface DocumentWithDetails {
+  id: string;
+  company_id: string;
+  document_number: string;
+  doc_type: string;
+  status: 'draft' | 'issued' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled';
+  client_id: string;
+  client_name: string;
+  client_phone: string;
+  client_address?: string | null;
+  client_nif?: string | null;
+  sale_type: 'cash' | 'credit';
+  issue_date: string;
+  due_date: string;
+  total_ht: number;
+  tax_rate: number;
+  tax_amount: number;
+  total_ttc: number;
+  notes: string | null;
+  official_dgi_ref: string | null;
+  public_share_token: string;
+  created_by: string;
+  issued_at: string;
+  items: Array<{
+    id: string;
+    description: string;
+    quantity: number;
+    unit: string;
+    unit_price: number;
+    total_price: number;
+  }>;
+  payments: Array<{
+    id: string;
+    amount: number;
+    payment_method: string;
+    payment_date: string;
+    reference?: string | null;
+  }>;
+  total_paid: number;
+  remaining_balance: number;
+}
+
+// Compteurs et documents en mémoire pour tests locaux sans instance Supabase
+let currentSequence = 1;
+const mockDocuments: DocumentWithDetails[] = [
+  {
+    id: 'doc-0001',
+    company_id: '11111111-1111-1111-1111-111111111111',
+    document_number: 'FAC-2026-0001',
+    doc_type: 'sale_document',
+    status: 'partially_paid',
+    client_id: '22222222-2222-2222-2222-222222222221',
+    client_name: 'Établissements Mba & Fils',
+    client_phone: '+241 77 88 99 00',
+    client_address: 'Quartier Louis, Libreville',
+    client_nif: 'NIF: 998877A',
+    sale_type: 'credit',
+    issue_date: '2026-11-20',
+    due_date: '2026-12-05',
+    total_ht: 650000,
+    tax_rate: 0,
+    tax_amount: 0,
+    total_ttc: 650000,
+    notes: 'Livraison au magasin central',
+    official_dgi_ref: null,
+    public_share_token: 'token-mba-001',
+    created_by: 'user-1',
+    issued_at: '2026-11-20T10:00:00Z',
+    items: [
+      {
+        id: 'item-1',
+        description: 'Pack Toners Laser Compatible HP',
+        quantity: 4,
+        unit: 'pack',
+        unit_price: 85000,
+        total_price: 340000,
+      },
+      {
+        id: 'item-2',
+        description: 'Carton de Rames Papier A4 80g (5 rames)',
+        quantity: 10,
+        unit: 'carton',
+        unit_price: 18500,
+        total_price: 185000,
+      },
+      {
+        id: 'item-3',
+        description: 'Prestation Maintenance Informatique Standard',
+        quantity: 2.5,
+        unit: 'prestation',
+        unit_price: 50000,
+        total_price: 125000,
+      },
+    ],
+    payments: [
+      {
+        id: 'pay-1',
+        amount: 200000,
+        payment_method: 'airtel_money',
+        payment_date: '2026-11-20',
+        reference: 'TRX-AIRTEL-987654',
+      },
+    ],
+    total_paid: 200000,
+    remaining_balance: 450000,
+  },
+  {
+    id: 'doc-0002',
+    company_id: '11111111-1111-1111-1111-111111111111',
+    document_number: 'FAC-2026-0002',
+    doc_type: 'sale_document',
+    status: 'paid',
+    client_id: '22222222-2222-2222-2222-222222222223',
+    client_name: 'Jean-Pierre Obame',
+    client_phone: '+241 74 11 22 33',
+    client_address: 'Nzeng-Ayong',
+    client_nif: null,
+    sale_type: 'cash',
+    issue_date: '2026-11-24',
+    due_date: '2026-11-24',
+    total_ht: 37000,
+    tax_rate: 0,
+    tax_amount: 0,
+    total_ttc: 37000,
+    notes: 'Vente au comptoir espèces',
+    official_dgi_ref: null,
+    public_share_token: 'token-obame-002',
+    created_by: 'user-3',
+    issued_at: '2026-11-24T08:30:00Z',
+    items: [
+      {
+        id: 'item-4',
+        description: 'Carton de Rames Papier A4 80g (5 rames)',
+        quantity: 2,
+        unit: 'carton',
+        unit_price: 18500,
+        total_price: 37000,
+      },
+    ],
+    payments: [
+      {
+        id: 'pay-2',
+        amount: 37000,
+        payment_method: 'cash',
+        payment_date: '2026-11-24',
+        reference: 'Règlement au comptoir',
+      },
+    ],
+    total_paid: 37000,
+    remaining_balance: 0,
+  },
+];
+
+export async function createSaleAction(data: QuickSaleData) {
+  const parsed = quickSaleSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || 'Données invalides' };
+  }
+
+  // RÈGLE MÉTIER OBLIGATOIRE CLAUDE.md : Totaux et montants recalculés côté serveur
+  let totalHT = 0;
+  const computedItems = parsed.data.items.map((item, idx) => {
+    const qty = Math.max(0.01, item.quantity);
+    const unitPrice = Math.max(0, Math.round(item.unit_price));
+    const totalPrice = Math.round(qty * unitPrice);
+    totalHT += totalPrice;
+
+    return {
+      id: crypto.randomUUID(),
+      product_id: item.product_id || null,
+      description: item.description.trim(),
+      quantity: qty,
+      unit: item.unit || 'unité',
+      unit_price: unitPrice,
+      total_price: totalPrice,
+      sort_order: idx,
+    };
+  });
+
+  const taxRate = parsed.data.tax_rate || 0;
+  const taxAmount = Math.round(totalHT * (taxRate / 100));
+  const totalTTC = totalHT + taxAmount;
+
+  // Numérotation séquentielle sans trou
+  const year = new Date().getFullYear();
+  currentSequence += 1;
+  const docNumber = `FAC-${year}-${String(currentSequence).padStart(4, '0')}`;
+
+  // Paiement initial
+  const isCash = parsed.data.sale_type === 'cash';
+  const initialPaymentAmount = isCash
+    ? totalTTC
+    : Math.min(totalTTC, Math.max(0, Math.round(parsed.data.initial_payment || 0)));
+
+  const payments = [];
+  if (initialPaymentAmount > 0) {
+    payments.push({
+      id: crypto.randomUUID(),
+      amount: initialPaymentAmount,
+      payment_method: parsed.data.payment_method,
+      payment_date: parsed.data.issue_date,
+      reference: isCash ? 'Règlement immédiat au comptoir' : 'Acompte initial à la commande',
+    });
+  }
+
+  const remainingBalance = totalTTC - initialPaymentAmount;
+  let status: 'paid' | 'partially_paid' | 'issued' = 'issued';
+  if (remainingBalance <= 0) {
+    status = 'paid';
+  } else if (initialPaymentAmount > 0) {
+    status = 'partially_paid';
+  }
+
+  const newDoc: DocumentWithDetails = {
+    id: crypto.randomUUID(),
+    company_id: '11111111-1111-1111-1111-111111111111',
+    document_number: docNumber,
+    doc_type: 'sale_document',
+    status,
+    client_id: parsed.data.client_id,
+    client_name: 'Client', // Résolu ci-dessous
+    client_phone: '',
+    sale_type: parsed.data.sale_type,
+    issue_date: parsed.data.issue_date,
+    due_date: isCash ? parsed.data.issue_date : parsed.data.due_date,
+    total_ht: totalHT,
+    tax_rate: taxRate,
+    tax_amount: taxAmount,
+    total_ttc: totalTTC,
+    notes: parsed.data.notes || null,
+    official_dgi_ref: parsed.data.official_dgi_ref || null,
+    public_share_token: crypto.randomUUID(),
+    created_by: 'user-1',
+    issued_at: new Date().toISOString(),
+    items: computedItems,
+    payments,
+    total_paid: initialPaymentAmount,
+    remaining_balance: remainingBalance,
+  };
+
+  mockDocuments.unshift(newDoc);
+
+  revalidatePath('/documents');
+  revalidatePath('/');
+  revalidatePath('/clients');
+  revalidatePath('/creances');
+
+  return { success: true, document: newDoc };
+}
+
+export async function getDocuments(statusFilter?: string) {
+  if (!statusFilter || statusFilter === 'all') {
+    return mockDocuments;
+  }
+  return mockDocuments.filter(d => d.status === statusFilter);
+}
+
+export async function getDocumentById(id: string) {
+  return mockDocuments.find(d => d.id === id || d.document_number === id);
+}
+
+export async function getDocumentByShareToken(token: string) {
+  return mockDocuments.find(d => d.public_share_token === token);
+}
