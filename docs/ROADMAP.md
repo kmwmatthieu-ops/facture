@@ -1,0 +1,100 @@
+# ROADMAP — Invoice Manager
+
+Ce document définit la trajectoire de développement du produit, découpée en versions incrémentales conformément à la méthode.
+
+---
+
+## Vue d'Ensemble des Phases
+
+| Phase | Intitulé | Objectif Principal | Statut |
+|---|---|---|---|
+| **Étape 1** | **Analyse & Cadrage** | Cahier des charges, cadrage Option A, paramètres, MVP réduit, roadmap | **TERMINÉE** *(validée)* |
+| **Étape 2** | **Plan Technique** | Architecture, schéma de données PostgreSQL (tables + RLS), découpage en 4 blocs | **PROPOSÉE** *(attente validation)* |
+| **Étape 3** | **Construction du Premier MVP** | Implémentation bloc par bloc, tests fonctionnels et validation règle d'or | *À venir* |
+| **Étape 4** | **Consolidation (V2-A)** | Audit sécurité RLS, tests calculs financiers, perfs mobile 3G/4G, robustesse | *À venir* |
+| **Étape 5** | **Version 2 (V2)** | Devis, échéanciers multi-parts, portail client, marges, import Google Sheets | *Planifiée* |
+| **Étape 6** | **Version 3 (V3)** | Automatisation WhatsApp API, Mobile Money direct, connecteur DGI éventuel | *Vision future* |
+
+---
+
+## Détail des Versions
+
+### Étape 1 : Analyse & Cadrage *(Validée)*
+- [x] Lecture approfondie du cahier des charges et de `CLAUDE.md`.
+- [x] Formalisation de `docs/PARAMETRES.md` (stack Next.js/Supabase, devises, cible).
+- [x] Réduction du MVP dans `docs/MVP.md` autour des deux règles d'or (< 1 min, < 5s).
+- [x] Création de `docs/ROADMAP.md` et `docs/DECISIONS.md`.
+- [x] Validation client de l'Étape 1 et des 3 questions de cadrage (Décision D-005).
+
+---
+
+### Étape 2 : Plan Technique *(En attente de validation)*
+- [x] Arborescence complète du projet (Next.js 15 App Router).
+- [x] Schéma de données PostgreSQL complet :
+  - Tables : `companies`, `profiles` (rôles), `clients`, `products`, `document_counters`, `documents`, `document_items`, `payments`, `activity_logs`.
+  - Politiques Row Level Security (RLS) étanches par rôle et isolation par `company_id`.
+  - Fonctions stockées atomiques : `issue_document()` (numérotation sans trou), vue `document_balances`.
+- [x] Découpage du MVP en 4 blocs indépendants avec critères de recette.
+- [ ] Validation client du plan technique.
+
+---
+
+### Étape 3 : Construction du Premier MVP (Bloc par Bloc)
+
+#### Bloc 1 : Socle, Multi-tenant, Profil & Clients
+- Configuration Supabase (Auth, DB, RLS).
+- Modèle d'entreprise (coordonnées, NIF, RCCM, logo, coordonnées Mobile Money).
+- Gestion des utilisateurs et rôles (Gérant, Comptable, Commercial).
+- Gestion des clients express (< 10s, détection doublons, fiche solde).
+- *Livrable testable : Création de compte, invitations d'équipe, saisie de clients sur mobile.*
+
+#### Bloc 2 : Ventes Rapides, Numérotation & Documents de Gestion
+- Catalogue produits/services simplifié + saisie de lignes libres.
+- Formulaire de vente optimisé smartphone (< 1 min) : comptant ou crédit avec échéance et acompte.
+- Procédure de numérotation séquentielle sans trou.
+- Modèle de document de gestion avec mentions obligatoires Option A.
+- Génération PDF et aperçu web instantané.
+- *Livrable testable : Émission d'une vente en moins d'une minute avec PDF conforme Option A.*
+
+#### Bloc 3 : Encaissements, Soldes en Temps Réel & Recherche Instantanée
+- Enregistrement des règlements (Espèces, Airtel Money, Moov Money, Virement, Chèque).
+- Recalcul automatique et infalsifiable des soldes restants côté serveur.
+- Reçu d'encaissement téléchargeable.
+- Moteur de recherche globale tolérante aux fautes (< 5s pour retrouver un document ou un solde).
+- *Livrable testable : Recherche instantanée et mise à jour dynamique des soldes.*
+
+#### Bloc 4 : Recouvrement WhatsApp, Fin de Journée & Export Comptable
+- Tableau de bord débiteurs « Qui doit combien ? ».
+- Générateur de message de relance WhatsApp 1-clic prérempli.
+- Vue « Fin de journée » pour le contrôle comptable.
+- Export CSV / Excel du journal des ventes.
+- *Livrable testable : Parcours complet du commercial et du comptable en conditions réelles.*
+
+---
+
+### Étape 4 : Consolidation (V2-A — Aucune nouvelle fonctionnalité)
+- **Audit de sécurité RLS** : Vérification étanche que le commercial ne voit aucune donnée sensible et qu'aucune fuite multi-entreprises n'est possible.
+- **Tests automatisés des calculs d'argent** : Tests unitaires et d'intégration sur les arrondis FCFA, les paiements partiels, multiples et annulations.
+- **Audit de performance mobile** : Temps de chargement < 2s sur réseau mobile 3G/4G, mise en cache des brouillons en cas de coupure réseau.
+- **Durcissement des formulaires** : Validation serveur (Zod), gestion des erreurs réseau, limitation de débit.
+
+---
+
+### Étape 5 : Version 2 (Post-MVP)
+- **Module Devis** complet avec conversion en document de facturation en 1 clic.
+- **Échéanciers multi-parts** (échelonnement en plusieurs échéances calendaires).
+- **Portail Client sécurisé** sans compte par lien signé temporaire.
+- **Moteur de relances automatisé** par e-mail avec calendrier paramétrable.
+- **Gestion des marges** : Saisie du prix d'achat (réservée au gérant et comptable).
+- **Avoirs et annulations tracées** avec contre-passation comptable.
+- **Import assisté** depuis Google Sheets / Excel des clients et historiques.
+- **Circuits de validation comptable** optionnels avant émission.
+
+---
+
+### Étape 6 : Version 3 (Évolutions Long Terme)
+- Intégration officielle de l'API WhatsApp Cloud (envois automatiques en tâche de fond).
+- Passerelle de paiement en ligne Mobile Money (Airtel Money, Moov Money) pour règlement direct par le client.
+- Espace comptable externe multi-entreprises (un comptable accède à plusieurs clients).
+- Module d'interfaçage avec la DGI si bascule vers l'Option B (homologation facture normalisée).
+- Gestion multi-caisses et multi-boutiques.

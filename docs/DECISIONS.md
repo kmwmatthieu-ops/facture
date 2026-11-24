@@ -1,0 +1,57 @@
+# REGISTRE DES DÉCISIONS D'ARCHITECTURE (ADR) — Invoice Manager
+
+Ce document consigne les décisions d'architecture et de cadrage prises tout au long de la vie du produit.
+
+---
+
+## Décision D-001 : Positionnement Réglementaire Option A (Hors Connexion DGI)
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée (conformément aux consignes du projet)
+- **Contexte** : La loi de finances 2026 au Gabon (loi n°041/2025) introduit la facture électronique normalisée émise via un dispositif homologué par la DGI. L'obtention d'une homologation logicielle officielle nécessite des démarches administratives et techniques lourdes non compatibles avec un démarrage agile de MVP.
+- **Décision** : Retenir l'**Option A** :
+  - Le produit est positionné comme un outil de gestion commerciale interne, de suivi des paiements et de recouvrement des créances.
+  - L'interface n'utilise jamais les termes « facture conforme » ni « facture certifiée ».
+  - Chaque document porte la nature explicite : `Document de gestion` et la mention obligatoire : `Ne constitue pas une facture électronique normalisée DGI`.
+  - Un champ de référence et d'attachement permet de lier la facture officielle DGI émise en parallèle.
+
+---
+
+## Décision D-002 : Alignement de la Stack Technique sur le Projet de Référence
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Besoin d'une stack productive pour un développeur seul, réutilisant les acquis et composants du projet *Bon Waz à Dealer*.
+- **Décision** : Stack **Next.js 15 (App Router, TypeScript) + Tailwind CSS + Supabase (PostgreSQL, Auth, Storage) + Vercel**.
+  - **Isolation des données** : Row Level Security (RLS) PostgreSQL au niveau de la base de données.
+  - **Garantie des montants** : Agrégations côté serveur, calculs strictement entiers en FCFA.
+
+---
+
+## Décision D-003 : Réduction du Périmètre du Premier MVP
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : La section 5 du cahier des charges liste un nombre important de fonctionnalités (devis, portail client, balance âgée complexe, validation comptable, import dynamique multi-colonnes, etc.) risquant de disperser l'effort et de retarder le test terrain de 30 jours.
+- **Décision** : Recentrage exclusif sur les 2 règles d'or (Section 1) :
+  1. Enregistrer une vente en moins d'une minute sur smartphone (vente comptant ou crédit avec acompte et date d'échéance).
+  2. Retrouver un document ou un solde client en moins de cinq secondes (recherche globale tolérante aux fautes).
+  3. Relance 1-clic WhatsApp préremplie.
+  4. Export journal des ventes fin de journée pour le comptable.
+  - Tout le reste (Devis, Portail client externe, Échéanciers multi-parts, Calcul des marges, Avoirs) est décalé en Phase 2 (V2).
+
+---
+
+## Décision D-004 : Numérotation Séquentielle Inviolable par Procédure Stockée
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Les documents doivent avoir une numérotation séquentielle sans trou par entreprise, par type et par année (ex. `FAC-2026-0001`). En environnement web multi-utilisateurs, générer le numéro côté application expose à des doublons ou des trous en cas de requêtes concurrentes.
+- **Décision** : Utiliser une table de compteurs par entreprise/année (`document_counters`) mise à jour via une fonction PostgreSQL atomique exécutée sous transaction (`SELECT FOR UPDATE`) au moment précis de l'émission du document.
+
+---
+
+## Décision D-005 : Validation des Réponses de Cadrage Étape 1
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée par l'utilisateur
+- **Contexte** : Cadrage des 3 questions posées à l'issue de l'étape 1.
+- **Décision** :
+  1. Les devis sont reportés en V2 pour concentrer le premier MVP sur la vente directe comptant/crédit et les créances.
+  2. L'import initial des données du pilote se fera via un modèle CSV simple / script de démarrage.
+  3. Le partage et la relance en MVP s'appuient sur le bouton WhatsApp 1-clic (message prérempli + lien) et le PDF téléchargeable.
