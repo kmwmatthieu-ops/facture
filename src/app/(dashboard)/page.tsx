@@ -11,14 +11,20 @@ import {
   FileText, 
   ArrowUpRight,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Download
 } from 'lucide-react';
 import { getClients } from './clients/actions';
+import { getDocuments } from './documents/actions';
 
 export default async function DashboardPage() {
   const clients = await getClients();
+  const documents = await getDocuments();
   const totalImpayes = clients.reduce((acc: number, c: any) => acc + (c.total_due || 0), 0);
   const clientsDebiteurs = clients.filter((c: any) => (c.total_due || 0) > 0);
+
+  const totalInvoiced = documents.reduce((acc: number, d: any) => acc + (d.total_ttc || 0), 0);
+  const totalCollected = documents.reduce((acc: number, d: any) => acc + (d.total_paid || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -90,19 +96,32 @@ export default async function DashboardPage() {
         </Card>
 
         {/* Vue fin de journée */}
-        <Card className="border-l-4 border-l-emerald-600 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Fin de journée comptable
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <Card className="border-l-4 border-l-emerald-600 p-4 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                Fin de journée comptable
+              </span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            </div>
+            <div className="text-xl font-black text-slate-900 mt-2">
+              {formatFCFA(totalCollected)}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Encaissé au comptoir sur {formatFCFA(totalInvoiced)} facturés
+            </p>
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-2">
-            Prêt
+
+          <div className="pt-3 mt-2 border-t border-slate-100">
+            <a
+              href="/api/exports/sales"
+              download
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Télécharger export CSV Excel
+            </a>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Contrôle des ventes et export en un clic
-          </p>
         </Card>
       </div>
 
