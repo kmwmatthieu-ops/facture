@@ -4,9 +4,27 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getCompanySettings, updateCompanySettings } from './actions';
 import { Building2, Smartphone, Landmark, ShieldCheck } from 'lucide-react';
+import { DangerZone } from '@/components/settings/danger-zone';
+import { createClient } from '@/lib/supabase/server';
 
 export default async function ParametresPage() {
   const company = await getCompanySettings();
+  let userRole = 'owner';
+
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+      if (profile) userRole = profile.role;
+    }
+  } catch {
+    // mode local
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -145,6 +163,13 @@ export default async function ParametresPage() {
           </Button>
         </div>
       </form>
+
+      {/* ZONE DE DANGER : EXPORT ARCHIVE & SUPPRESSION DIFFÉRÉE (30 JOURS) */}
+      <DangerZone
+        initialStatus={(company as any).deletion_status || 'active'}
+        deletionEffectiveAt={(company as any).deletion_effective_at}
+        userRole={userRole}
+      />
     </div>
   );
 }

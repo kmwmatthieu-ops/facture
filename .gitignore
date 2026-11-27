@@ -29,6 +29,12 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Backups and database dumps
+/backups/
+*.dump
+*.backup
+*.sql.gz
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts

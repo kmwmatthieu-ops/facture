@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
+import { captureSanitizedError } from '@/lib/monitoring/error-tracker';
 
 export default function GlobalError({
   error,
@@ -13,8 +14,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Journalisation côté serveur ou service d'erreur
-    console.error('Erreur interceptée par Error Boundary:', error);
+    // Journalisation anonymisée (Zero PII, Zero montant)
+    captureSanitizedError(error, { digest: error.digest });
   }, [error]);
 
   return (

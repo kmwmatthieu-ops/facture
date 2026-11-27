@@ -62,10 +62,18 @@ export default function LoginPage() {
           Se connecter
         </Button>
 
-        <div className="text-center pt-2">
-          <Link href="/register" className="text-xs font-medium text-blue-700 hover:underline">
+        <div className="text-center pt-2 space-y-3">
+          <Link href="/register" className="text-xs font-medium text-blue-700 hover:underline block">
             Pas encore de compte ? Inscrire votre entreprise
           </Link>
+
+          <div className="flex justify-center gap-3 text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+            <Link href="/cgu" className="hover:text-slate-600">CGU</Link>
+            <span>•</span>
+            <Link href="/confidentialite" className="hover:text-slate-600">Confidentialité</Link>
+            <span>•</span>
+            <Link href="/mentions-legales" className="hover:text-slate-600">Mentions Légales</Link>
+          </div>
         </div>
       </form>
     </Card>
