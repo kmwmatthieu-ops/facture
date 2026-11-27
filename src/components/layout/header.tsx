@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, PlusCircle } from 'lucide-react';
+import { Search, PlusCircle, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlobalSearchModal } from '@/components/search/global-search-modal';
 
@@ -62,6 +62,13 @@ export function Header({ companyName = 'Mon Entreprise', userRole = 'Gérant' }:
             <Button size="sm" className="hidden sm:inline-flex bg-emerald-700 hover:bg-emerald-800 text-white gap-1.5 shadow-sm font-bold">
               <PlusCircle className="h-4 w-4" />
               Vente express
+            </Button>
+          </Link>
+
+          {/* Lien Mon compte */}
+          <Link href="/mon-compte" title="Mon Compte">
+            <Button size="sm" variant="outline" className="h-10 w-10 p-0 rounded-lg border-slate-300 text-slate-700 hover:bg-slate-100">
+              <User className="h-4 w-4 text-slate-600" />
             </Button>
           </Link>
         </div>

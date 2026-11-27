@@ -1,4 +1,11 @@
 /**
+ * Règle d'arrondi unique en FCFA : entier strict sans centimes
+ */
+export function roundFCFA(amount: number): number {
+  return Math.round(amount);
+}
+
+/**
  * Formatage des montants en Franc CFA (FCFA)
  * Montants entiers sans centimes
  */

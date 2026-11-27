@@ -10,7 +10,9 @@ import {
   Settings, 
   UserCheck, 
   LayoutDashboard,
-  ShieldAlert
+  ShieldAlert,
+  UploadCloud,
+  User
 } from 'lucide-react';
 import { clsx } from 'clsx';
 
@@ -22,8 +24,10 @@ export function Sidebar() {
     { label: 'Documents de vente', href: '/documents', icon: FileText },
     { label: 'Clients express', href: '/clients', icon: Users },
     { label: 'Créances & Relances', href: '/creances', icon: AlertCircle },
+    { label: 'Importer des créances', href: '/import', icon: UploadCloud },
     { label: 'Équipe & Rôles', href: '/equipe', icon: UserCheck },
     { label: 'Paramètres entreprise', href: '/parametres', icon: Settings },
+    { label: 'Mon compte', href: '/mon-compte', icon: User },
   ];
 
   return (

@@ -134,7 +134,65 @@
 - **Fonctionnalités Cœur MVP** : **100 % FAIT** (avec preuves dans le code et les tests).
 - **Fonctionnalités V2 / Avancées** : **REPORTÉ** (conformément au cadrage validé).
 - **Fonctionnalités Absentes non justifiées** : **0 % (AUCUN OUBLI)**.
-- **Tests Automatisés** : **28 tests passés avec succès (100% réussite)**.
+- **Tests Automatisés** : **36 tests passés avec succès (100% réussite)**.
 - **Compilation Next.js 15** : **15 routes de production compilées sans erreur**.
 
 Le produit respecte scrupuleusement le cahier des charges et la règle d'or pour le premier client pilote.
+
+---
+
+## 6. Validation du Pilote (Section 13 du Cahier des Charges)
+
+| Critère de Validation Pilote (30 jours) | Statut | Preuve Vérifiable | Ce qui bloque |
+|---|---|---|---|
+| **1. Vente comptant + client < 1 min sur téléphone** | **FAIT** | Formulaires express `QuickClientForm` (< 10s) + `QuickSaleForm` (3 clics, bascule comptant). | Rien. Opérationnel. |
+| **2. Document ou solde retrouvé < 5 secondes** | **FAIT** | Modal recherche globale Header/Ctrl+K (< 150ms). Test `searchDocuments`. | Rien. Opérationnel. |
+| **3. Commercial autonome + comptable consulte/exporte sans ressaisie** | **FAIT** | Rôle `salesperson` émetteur isolé des marges ; rôle `accountant` avec vue récapitulative et export CSV normé. | Rien. Opérationnel. |
+| **4. Soldes exacts à 100% (acomptes et paiements partiels)** | **FAIT** | Vue SQL `document_balances`, interdiction du surpaiement, recalcul dynamique serveur (15 tests unitaires). | Rien. À valider sur les données réelles du pilote. |
+| **5. Suivi des créances importé du Google Sheet existant** | **PARTIEL** | Structure prête, injection via `seed.sql`. | Pas d'UI d'import autonome ; injection par script SQL nécessaire au jour 1. |
+| **6. Relance envoyée depuis la liste des impayés** | **FAIT** | Page `/creances` avec bouton WhatsApp 1-clic prérempli (`wa.me`) incluant le solde et coordonnées Mobile Money. | Rien. Opérationnel. |
+| **7. Tests d'isolation et de permissions réussis** | **FAIT** | 7 tests automatisés dédiés (multi-tenant RLS, commercial sans marges, admin sans accès documents). | Rien. Opérationnel. |
+| **8. Nature des documents conforme Option A** | **FAIT** | Mention *« Document de gestion »* sur chaque écran, PDF et export. Zéro occurrence de « conforme » ou « certifiée ». | Rien. Opérationnel. |
+
+---
+
+## 7. Prérequis Lancement Public (Hors Pilote Fermé)
+
+| Élément | Classification | Statut Actuel | Action Requise |
+|---|---|---|---|
+| **Pages légales (CGU, Mentions, Confidentialité)** | **Bloquant** | Absent | Rédiger les mentions légales et CGU adaptées au droit gabonais/CEMAC. |
+| **Suppression du compte & purge des données** | **Bloquant** | Absent | Ajouter l'action de suppression d'entreprise et d'anonymisation des données. |
+| **Sauvegardes de production** | **Bloquant** | Fait (gratuit) | Supabase Free (backup auto quotidien 7j) + script d'export SQL manuel documenté. |
+| **Gestion du compte utilisateur (Profil / Mot de passe)** | **Important** | Partiel | Profil existant en BDD ; interface utilisateur dédiée `/mon-compte` à finaliser. |
+| **Surveillance des erreurs (Error tracking)** | **Important** | Partiel | `error.tsx` gère l'affichage client ; intégrer un monitoring d'erreurs (ex. Sentry Free ou logs Vercel). |
+| **E-mails transactionnels fiables** | **Important** | Partiel | Auth Supabase opérationnelle (quota limité) ; configurer un service SMTP (ex. Resend Free). |
+| **Référencement (SEO / Landing publique)** | **Confort** | Absent | Metadata d'accueil et OpenGraph (l'app reste un outil de gestion privé). |
+
+---
+
+## 8. Fonctions Reportées & Proposition de Roadmap V2
+
+| Fonction Reportée | Source Cahier des Charges | Nécessaire pour le Pilote ? | Version Cible |
+|---|---|---|---|
+| **Module Devis et conversion en vente en 1 clic** | Section 5.4 | Non (pilote centré sur vente directe) | **V2-B** (Cycle commercial) |
+| **Avoirs et notes de crédit** | Section 11 & 12 | Non (annulation possible par gérant) | **V2-B** (Cycle commercial) |
+| **Plafond de crédit client & alertes de dépassement** | Section 5.2 | Non (suivi visuel sur `/creances`) | **V2-B** (Cycle commercial) |
+| **Module d'import autonome CSV / Google Sheets** | Section 5.12 | Recommandé (évite injection manuelle) | **V2-C** (Autonomie & Outils) |
+| **Accès comptable externe multi-entreprises** | Section 4 | Non (le pilote a sa propre structure) | **V2-C** (Autonomie & Outils) |
+| **Factures récurrentes / abonnements** | Section 11 & 12 | Non | **V2-C** (Autonomie & Outils) |
+| **API WhatsApp officielle (envois automatiques silencieux)** | Section 11 & 12 | Non (le lien `wa.me` 1-clic suffit) | **V2-D** (Canaux & Écosystème) |
+| **Portail client avec mot de passe / code SMS** | Section 5.9 | Non (le lien signé direct `/d/[token]` suffit) | **V2-D** (Canaux & Écosystème) |
+| **Dépenses et factures fournisseurs** | Section 11 & 12 | Non (hors périmètre vente) | **V2-D** (Canaux & Écosystème) |
+| **Gestion multi-points de vente / caisses multiples** | Section 12 | Non | **V2-D** (Canaux & Écosystème) |
+| **Connecteur DGI (Option B si homologation retenue)** | Section 10 | Non (Option A en vigueur) | **V3** (Homologation) |
+
+---
+
+## 9. Synthèse de Couverture des Tests Automatisés
+
+| Domaine Critique | Nombre de Tests Dédiés | Éléments Couverts | Ce qui n'est PAS testé (à valider sur le terrain) |
+|---|---|---|---|
+| **Isolation multi-entreprises** | **3 tests** | Étancheité `company_id`, blocage cross-tenant sur lectures et mutations. | Scénario de multi-comptabilité simultanée avec sessions croisées. |
+| **Rôles et permissions** | **4 tests** | Commercial privé des marges/prix d'achat, modifications bloquées, admin plateforme privé des documents. | Test dynamique d'attribution/révocation de rôle en cours de session. |
+| **Calculs de soldes & montants** | **15 tests** | Entier FCFA, TVA 18%, rejets surpaiements, recalculs partiels/multiples/annulés, ventilation. | Gros volumes de transactions historiques (> 10 000 lignes). |
+| **Autres (Validation, Sécurité, Option A, Recherche)** | **14 tests** | Zod clients/produits, mentions Option A, tokens expirants, recherche tolérante, WhatsApp. | Tests E2E réels Playwright sur mobile tactile et conditions hors-ligne réelles. |

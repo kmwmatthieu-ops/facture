@@ -132,15 +132,15 @@ export function DocumentView({ document, company, isPublic = false }: DocumentVi
 
           <div className="text-left sm:text-right">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest block">
-              Document de vente
+              {document.doc_type === 'opening_balance' ? 'Reprise de solde client' : 'Document de vente'}
             </span>
             <div className="text-xl sm:text-2xl font-black text-blue-900 tracking-tight">
               {document.document_number}
             </div>
             <div className="text-xs text-slate-600 mt-2 space-y-0.5">
-              <p><span className="text-slate-400">Date d'émission :</span> <strong>{formatDate(document.issue_date)}</strong></p>
+              <p><span className="text-slate-400">{document.doc_type === 'opening_balance' ? 'Date de reprise :' : "Date d'émission :"}</span> <strong>{formatDate(document.issue_date)}</strong></p>
               <p><span className="text-slate-400">Date d'échéance :</span> <strong>{formatDate(document.due_date)}</strong></p>
-              <p><span className="text-slate-400">Mode :</span> <strong>{document.sale_type === 'cash' ? 'Vente au comptant' : 'Vente à crédit'}</strong></p>
+              <p><span className="text-slate-400">Nature :</span> <strong>{document.doc_type === 'opening_balance' ? 'Reprise de créance antérieure' : (document.sale_type === 'cash' ? 'Vente au comptant' : 'Vente à crédit')}</strong></p>
             </div>
           </div>
         </div>
