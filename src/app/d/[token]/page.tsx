@@ -17,6 +17,35 @@ export default async function PublicDocumentSharePage({
     notFound();
   }
 
+  if ((document as any).expired) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-100">
+        <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 text-center space-y-3">
+          <div className="h-12 w-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-xl font-bold">
+            !
+          </div>
+          <h1 className="text-lg font-black text-slate-900">Lien de consultation expiré</h1>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Par mesure de sécurité et de protection de vos données, ce lien temporaire a expiré (validité de 30 jours dépassée).
+          </p>
+          <p className="text-xs text-slate-700 font-semibold pt-2">
+            Veuillez contacter {company.name} au {company.phone} pour recevoir un nouveau lien actualisé.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if ((document as any).error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-100">
+        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-lg border border-slate-200 text-center space-y-3">
+          <p className="text-xs font-semibold text-red-600">{(document as any).error}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 py-6 px-3 sm:px-6">
       <div className="max-w-4xl mx-auto space-y-4">

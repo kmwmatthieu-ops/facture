@@ -16,10 +16,12 @@ import {
 } from 'lucide-react';
 import { getClients } from './clients/actions';
 import { getDocuments } from './documents/actions';
+import { SalesActivityChart } from '@/components/dashboard/sales-activity-chart';
 
 export default async function DashboardPage() {
   const clients = await getClients();
   const documents = await getDocuments();
+  const allPayments = documents.flatMap((d: any) => d.payments || []);
   const totalImpayes = clients.reduce((acc: number, c: any) => acc + (c.total_due || 0), 0);
   const clientsDebiteurs = clients.filter((c: any) => (c.total_due || 0) > 0);
 
@@ -124,6 +126,9 @@ export default async function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* 2. GRAPHIQUE D'ACTIVITÉ VISUEL DE LA SEMAINE */}
+      <SalesActivityChart documents={documents} payments={allPayments} />
 
       {/* Raccourcis et Débiteurs prioritaires */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

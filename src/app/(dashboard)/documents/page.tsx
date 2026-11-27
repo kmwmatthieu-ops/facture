@@ -45,47 +45,67 @@ export default async function DocumentsPage({
         </Link>
       </div>
 
-      {/* Onglets de filtrage rapide */}
-      <div className="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto text-xs">
+      {/* Onglets de filtrage rapide (1-clic mobile) */}
+      <div className="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto text-xs no-scrollbar">
         <Link
           href="/documents"
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
             !status || status === 'all'
-              ? 'bg-blue-700 text-white'
+              ? 'bg-blue-700 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
           Tous ({documents.length})
         </Link>
         <Link
-          href="/documents?status=issued"
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-            status === 'issued'
-              ? 'bg-blue-700 text-white'
+          href="/documents?status=cash"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            status === 'cash'
+              ? 'bg-emerald-700 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          À crédit en attente
+          Comptant
         </Link>
         <Link
-          href="/documents?status=partially_paid"
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-            status === 'partially_paid'
-              ? 'bg-blue-700 text-white'
+          href="/documents?status=credit"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            status === 'credit'
+              ? 'bg-blue-700 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          Acomptes versés
+          À crédit
+        </Link>
+        <Link
+          href="/documents?status=overdue"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            status === 'overdue'
+              ? 'bg-red-700 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          En retard
         </Link>
         <Link
           href="/documents?status=paid"
-          className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
             status === 'paid'
-              ? 'bg-blue-700 text-white'
+              ? 'bg-emerald-700 text-white shadow-sm'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
           Soldés
+        </Link>
+        <Link
+          href="/documents?status=opening_balance"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            status === 'opening_balance'
+              ? 'bg-slate-800 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          Reprises de solde
         </Link>
       </div>
 

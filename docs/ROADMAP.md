@@ -12,8 +12,9 @@ Ce document définit la trajectoire de développement du produit, découpée en 
 | **Étape 2** | **Plan Technique** | Architecture, schéma de données PostgreSQL (tables + RLS), découpage en 4 blocs | **PROPOSÉE** *(attente validation)* |
 | **Étape 3** | **Construction du Premier MVP** | Implémentation bloc par bloc, tests fonctionnels et validation règle d'or | **TERMINÉE** *(4 blocs validés)* |
 | **Étape 4** | **Consolidation (V2-A)** | Audit sécurité RLS, tests calculs financiers, perfs mobile 3G/4G, robustesse | **TERMINÉE** *(validée)* |
-| **Étape 5** | **Version 2 (V2)** | Devis, échéanciers multi-parts, portail client, marges, import Google Sheets | *Prochaine étape* |
-| **Étape 6** | **Version 3 (V3)** | Automatisation WhatsApp API, Mobile Money direct, connecteur DGI éventuel | *Vision future* |
+| **Étape 5** | **Version 2-B (V2-B)** | Import CSV/Sheets (reprise de solde, détection doublons, rollback 1-clic) & Page Mon Compte | **TERMINÉE** *(validée)* |
+| **Étape 6** | **Version 2-C (V2-C)** | Lancement public : pages légales, suppression différée (30j), surveillance sans PII, SEO, backups | **TERMINÉE** *(validée)* |
+| **Étape 7** | **Version 2-D / V3** | Devis, avoirs, échéanciers multi-parts, API WhatsApp, portail client SMS | *Prochaine étape* |
 
 ---
 

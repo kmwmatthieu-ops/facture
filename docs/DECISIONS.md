@@ -103,3 +103,50 @@ Ce document consigne les décisions d'architecture et de cadrage prises tout au 
 - **Statut** : Validée
 - **Contexte** : Les comptables au Gabon utilisent principalement Microsoft Excel pour réconcilier les ventes du jour.
 - **Décision** : Export CSV avec délimiteur point-virgule (`;`) et préfixe UTF-8 BOM (`\uFEFF`) assurant que le fichier s'ouvre directement et proprement dans Excel sans corruption de caractères ni nécessité de conversion de texte. Mention explicite de la nature Option A sur chaque ligne exportée.
+
+---
+
+## Décision D-012 : Consolidation V2-A (Audit & Renforcement)
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Audit complet d'isolation multi-tenant, permissions des rôles, robustesse des calculs financiers et conformité Option A.
+- **Décision** : 36 tests automatisés validés. Blocage absolu des marges pour les commerciaux, recalcul dynamique strict des soldes, et conformité Option A confirmée.
+
+---
+
+## Décision D-013 : V2-B — Import avec Reprise de Solde & Page Mon Compte
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Permettre l'onboarding rapide du pilote depuis ses fichiers Google Sheets / Excel, et offrir l'autonomie sur les identifiants de compte.
+- **Décision** : 
+  1. Module d'importation en 4 étapes (Fichier, Mappage, Aperçu ligne par ligne avec détection des erreurs et doublons, Confirmation).
+  2. Chaque créance importée est enregistrée avec `doc_type = 'opening_balance'`, numérotée `SOLDE-YYYY-XXXX` (compteur séparé de `FAC-`), sans TVA, et libellée obligatoirement « Reprise de solde client » (sans mention de facture).
+  3. Annulation du lot d'import en 1-clic possible tant qu'aucun paiement n'a été enregistré sur ses créances.
+  4. Page `/mon-compte` pour modification sécurisée du mot de passe et de l'e-mail avec confirmation.
+  5. 5 tests automatisés dédiés (41 tests au total, 100% succès, 17 routes de production compilées).
+
+---
+
+## Décision D-014 : V2-C — Lancement Public, Sécurité Juridique & Rétention des Données
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Prérequis pour ouverture publique sécurisée (cadre juridique Option A, rétention comptable 10 ans OHADA, surveillance sans PII, robots.ts étanche).
+- **Décision** :
+  1. Pages légales `/cgu`, `/confidentialite`, `/mentions-legales` créées avec mention obligatoire Option A (documents de gestion non certifiés DGI), liens en pied de page et case à cocher obligatoire à l'inscription.
+  2. Procédure de suppression de compte différée de 30 jours, réservée au propriétaire avec confirmation par mot de passe et annulation 1-clic. Export complet d'archive (`/api/exports/archive`) préalable obligatoire et avertissement légal sur l'obligation de conservation comptable de 10 ans (article 39 Acte Uniforme OHADA / CGI Gabon).
+  3. Module de surveillance d'erreurs (`src/lib/monitoring/error-tracker.ts`) expurgeant rigoureusement toute donnée personnelle (e-mails, téléphones, noms) et tout montant financier (FCFA) avant transmission.
+  4. Référencement contrôlé : `robots.ts` et `sitemap.ts` excluant strictement le tableau de bord et les liens du portail client (`/d/*`). Page publique `/tarifs`.
+  5. Sauvegardes : confirmation de l'offre Supabase gratuite (sauvegarde quotidienne 7 jours glissants), script local `scripts/backup-db.mjs` et exclusion de `/backups/` dans `.gitignore`.
+  6. 44 tests automatisés validés à 100% et 24 routes Next.js compilées.
+
+---
+
+## Décision D-015 : Landing Page Publique, Graphique Visuel & Filtres 1-Clic Mobile
+- **Date** : 24 Novembre 2026
+- **Statut** : Validée
+- **Contexte** : Finalisation de l'expérience d'acquisition et amélioration du confort visuel pour le gérant et le comptable, sans modifier le moteur financier de gestion.
+- **Décision** :
+  1. Landing page vitrine accessible sur `/accueil` et à la racine `/` pour les visiteurs, présentant les 3 piliers (vente < 1 min, recherche < 5s, relance WhatsApp) et les tarifs FCFA.
+  2. Graphique d'activité hebdomadaire (`SalesActivityChart`) en SVG pur et responsive (0 KB de dépendance externe), affichant le comparatif des 7 derniers jours (ventes émises vs règlements encaissés) et le taux d'encaissement.
+  3. Filtres rapides 1-clic sur `/documents` (Tous, Comptant, À crédit, En retard, Soldés, Reprises de solde) et sur `/creances` (Tous, En retard, Retard critique > 15j, Reprises de solde).
+  4. 46 tests automatisés validés à 100% et 25 routes de production Next.js compilées.

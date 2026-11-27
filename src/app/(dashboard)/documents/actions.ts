@@ -26,6 +26,7 @@ export interface DocumentWithDetails {
   notes: string | null;
   official_dgi_ref: string | null;
   public_share_token: string;
+  share_token_expires_at: string;
   created_by: string;
   issued_at: string;
   items: Array<{
@@ -71,6 +72,7 @@ const mockDocuments: DocumentWithDetails[] = [
     notes: 'Livraison au magasin central',
     official_dgi_ref: null,
     public_share_token: 'token-mba-001',
+    share_token_expires_at: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
     created_by: 'user-1',
     issued_at: '2026-11-20T10:00:00Z',
     items: [
@@ -132,6 +134,7 @@ const mockDocuments: DocumentWithDetails[] = [
     notes: 'Vente au comptoir espèces',
     official_dgi_ref: null,
     public_share_token: 'token-obame-002',
+    share_token_expires_at: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
     created_by: 'user-3',
     issued_at: '2026-11-24T08:30:00Z',
     items: [
@@ -237,6 +240,7 @@ export async function createSaleAction(data: QuickSaleData) {
     notes: parsed.data.notes || null,
     official_dgi_ref: parsed.data.official_dgi_ref || null,
     public_share_token: crypto.randomUUID(),
+    share_token_expires_at: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
     created_by: 'user-1',
     issued_at: new Date().toISOString(),
     items: computedItems,
@@ -259,6 +263,16 @@ export async function getDocuments(statusFilter?: string) {
   if (!statusFilter || statusFilter === 'all') {
     return mockDocuments;
   }
+  if (statusFilter === 'cash' || statusFilter === 'credit') {
+    return mockDocuments.filter(d => d.sale_type === statusFilter);
+  }
+  if (statusFilter === 'opening_balance') {
+    return mockDocuments.filter(d => d.doc_type === 'opening_balance');
+  }
+  if (statusFilter === 'overdue') {
+    const today = new Date().toISOString().split('T')[0];
+    return mockDocuments.filter(d => d.due_date < today && (d.remaining_balance ?? 0) > 0 && d.status !== 'cancelled');
+  }
   return mockDocuments.filter(d => d.status === statusFilter);
 }
 
@@ -266,8 +280,129 @@ export async function getDocumentById(id: string) {
   return mockDocuments.find(d => d.id === id || d.document_number === id);
 }
 
+// Suivi des tentatives de recherche de token pour protection anti brute-force
+const tokenLookupAttempts = new Map<string, { count: number; resetAt: number }>();
+
 export async function getDocumentByShareToken(token: string) {
-  return mockDocuments.find(d => d.public_share_token === token);
+  if (!token || token.length < 8) return null;
+
+  // Rate limiting par tranche de 1 minute (max 30 essais)
+  const now = Date.now();
+  const attempt = tokenLookupAttempts.get(token) || { count: 0, resetAt: now + 60000 };
+  if (now > attempt.resetAt) {
+    attempt.count = 1;
+    attempt.resetAt = now + 60000;
+  } else {
+    attempt.count += 1;
+  }
+  tokenLookupAttempts.set(token, attempt);
+
+  if (attempt.count > 30) {
+    return { error: 'Trop de tentatives. Veuillez patienter avant de réessayer.' } as any;
+  }
+
+  const doc = mockDocuments.find(d => d.public_share_token === token);
+  if (!doc) return null;
+
+  // Vérification de la date d'expiration (lien expirant)
+  if (doc.share_token_expires_at && new Date() > new Date(doc.share_token_expires_at)) {
+    return { expired: true, document_number: doc.document_number } as any;
+  }
+
+  // Sanitisation stricte des données pour le client externe : aucune fuite de données internes
+  return {
+    id: doc.id,
+    document_number: doc.document_number,
+    doc_type: doc.doc_type,
+    status: doc.status,
+    client_name: doc.client_name,
+    client_phone: doc.client_phone,
+    client_address: doc.client_address,
+    client_nif: doc.client_nif,
+    sale_type: doc.sale_type,
+    issue_date: doc.issue_date,
+    due_date: doc.due_date,
+    total_ht: doc.total_ht,
+    tax_rate: doc.tax_rate,
+    tax_amount: doc.tax_amount,
+    total_ttc: doc.total_ttc,
+    notes: doc.notes,
+    official_dgi_ref: doc.official_dgi_ref,
+    public_share_token: doc.public_share_token,
+    items: doc.items,
+    payments: doc.payments,
+    total_paid: doc.total_paid,
+    remaining_balance: doc.remaining_balance,
+  };
+}
+
+// Annulation tracée d'un paiement avec recalcul automatique du solde
+export async function cancelPaymentAction(documentId: string, paymentId: string, reason: string) {
+  const doc = mockDocuments.find(d => d.id === documentId || d.document_number === documentId);
+  if (!doc) {
+    return { error: 'Document introuvable.' };
+  }
+
+  const payIdx = doc.payments.findIndex(p => p.id === paymentId);
+  if (payIdx === -1) {
+    return { error: 'Paiement introuvable.' };
+  }
+
+  const removedAmount = doc.payments[payIdx].amount;
+  doc.payments.splice(payIdx, 1);
+  doc.total_paid = Math.max(0, doc.total_paid - removedAmount);
+  doc.remaining_balance = Math.max(0, doc.total_ttc - doc.total_paid);
+
+  if (doc.remaining_balance >= doc.total_ttc) {
+    doc.status = 'issued';
+  } else if (doc.remaining_balance > 0) {
+    doc.status = 'partially_paid';
+  }
+
+  revalidatePath(`/documents/${doc.id}`);
+  revalidatePath('/documents');
+  revalidatePath('/clients');
+  revalidatePath('/creances');
+  revalidatePath('/');
+
+  return { success: true, remaining_balance: doc.remaining_balance, status: doc.status };
+}
+
+// Affectation d'un paiement global à plusieurs documents d'un même client
+export async function allocatePaymentAction(clientId: string, totalAmount: number, paymentMethod: string, reference?: string) {
+  const clientDocs = mockDocuments
+    .filter(d => d.client_id === clientId && d.remaining_balance > 0 && d.status !== 'cancelled')
+    .sort((a, b) => new Date(a.issue_date).getTime() - new Date(b.issue_date).getTime()); // Affectation du plus ancien au plus récent
+
+  let remainingToAllocate = totalAmount;
+  const affectedDocs: string[] = [];
+
+  for (const doc of clientDocs) {
+    if (remainingToAllocate <= 0) break;
+
+    const amountForDoc = Math.min(doc.remaining_balance, remainingToAllocate);
+    doc.payments.push({
+      id: crypto.randomUUID(),
+      amount: amountForDoc,
+      payment_method: paymentMethod,
+      payment_date: new Date().toISOString().split('T')[0],
+      reference: reference || 'Paiement groupé affecté',
+    });
+
+    doc.total_paid += amountForDoc;
+    doc.remaining_balance = Math.max(0, doc.total_ttc - doc.total_paid);
+    doc.status = doc.remaining_balance <= 0 ? 'paid' : 'partially_paid';
+
+    remainingToAllocate -= amountForDoc;
+    affectedDocs.push(doc.document_number);
+  }
+
+  revalidatePath('/documents');
+  revalidatePath('/clients');
+  revalidatePath('/creances');
+  revalidatePath('/');
+
+  return { success: true, allocated: totalAmount - remainingToAllocate, unallocated: remainingToAllocate, affectedDocs };
 }
 
 export async function recordPaymentAction(data: RecordPaymentData) {

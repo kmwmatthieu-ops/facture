@@ -19,7 +19,14 @@ import {
   Phone
 } from 'lucide-react';
 
-export default async function CreancesPage() {
+export default async function CreancesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ filter?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const currentFilter = params.filter || 'all';
+
   const documents = await getDocuments();
   const company = await getCompanySettings();
 
@@ -48,6 +55,16 @@ export default async function CreancesPage() {
     (acc: number, d: any) => acc + (d.remaining_balance || 0),
     0
   );
+
+  // Filtrage 1-clic actif
+  let displayedDocs = unpaidDocs;
+  if (currentFilter === 'overdue') {
+    displayedDocs = unpaidDocs.filter((d: any) => d.due_date < today);
+  } else if (currentFilter === 'critical') {
+    displayedDocs = unpaidDocs.filter((d: any) => getOverdueDays(d.due_date) > 15);
+  } else if (currentFilter === 'opening') {
+    displayedDocs = unpaidDocs.filter((d: any) => d.doc_type === 'opening_balance');
+  }
 
   return (
     <div className="space-y-6">
@@ -112,13 +129,59 @@ export default async function CreancesPage() {
         </Card>
       </div>
 
+      {/* Filtres 1-clic mobile */}
+      <div className="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto text-xs no-scrollbar">
+        <Link
+          href="/creances"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            currentFilter === 'all'
+              ? 'bg-red-700 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          Tous les impayés ({unpaidDocs.length})
+        </Link>
+        <Link
+          href="/creances?filter=overdue"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            currentFilter === 'overdue'
+              ? 'bg-red-700 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          En retard ({overdueDocs.length})
+        </Link>
+        <Link
+          href="/creances?filter=critical"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            currentFilter === 'critical'
+              ? 'bg-red-900 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          Retard critique &gt; 15j
+        </Link>
+        <Link
+          href="/creances?filter=opening"
+          className={`px-3 py-1.5 rounded-lg font-bold transition-colors whitespace-nowrap ${
+            currentFilter === 'opening'
+              ? 'bg-slate-800 text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          Reprises de solde
+        </Link>
+      </div>
+
       {/* Liste des factures impayées à recouvrer */}
       <div className="space-y-3">
-        <h2 className="font-bold text-sm text-slate-800">
-          Factures à recouvrer ({unpaidDocs.length})
-        </h2>
+        <div className="flex justify-between items-center">
+          <h2 className="font-bold text-sm text-slate-800">
+            Créances affichées ({displayedDocs.length})
+          </h2>
+        </div>
 
-        {unpaidDocs.map((doc: any) => {
+        {displayedDocs.map((doc: any) => {
           const overdueDays = getOverdueDays(doc.due_date);
           const isOverdue = overdueDays > 0;
 
