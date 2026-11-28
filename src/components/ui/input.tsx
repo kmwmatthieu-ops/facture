@@ -15,7 +15,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-semibold text-slate-700">
+          <label htmlFor={inputId} className="block text-xs font-semibold text-stone-700 dark:text-slate-300">
             {label}
           </label>
         )}
@@ -24,15 +24,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           className={twMerge(
             clsx(
-              'flex h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100',
+              'flex h-11 w-full rounded-lg border border-stone-300/80 bg-white dark:border-slate-700 dark:bg-[#12151B] px-3.5 py-2 text-sm text-stone-900 dark:text-slate-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 disabled:cursor-not-allowed disabled:bg-stone-100 dark:disabled:bg-slate-800 transition-colors',
               error && 'border-red-500 focus:border-red-600 focus:ring-red-100',
               className
             )
           )}
           {...props}
         />
-        {hint && !error && <p className="text-[11px] text-slate-500">{hint}</p>}
-        {error && <p className="text-[11px] font-medium text-red-600">{error}</p>}
+        {hint && !error && <p className="text-[11px] text-stone-500 dark:text-slate-400">{hint}</p>}
+        {error && <p className="text-[11px] font-medium text-red-600 dark:text-red-400">{error}</p>}
       </div>
     );
   }

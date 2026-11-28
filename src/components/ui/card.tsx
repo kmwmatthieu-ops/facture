@@ -11,7 +11,7 @@ export function Card({
     <div
       className={twMerge(
         clsx(
-          'rounded-xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-sm',
+          'rounded-xl border border-stone-200/80 bg-[#FCFAF7] dark:border-slate-800 dark:bg-[#181D24] text-stone-900 dark:text-slate-100 p-4 sm:p-6 shadow-sm transition-colors',
           className
         )
       )}
@@ -42,7 +42,7 @@ export function CardTitle({
   return (
     <h3
       className={twMerge(
-        clsx('text-base sm:text-lg font-bold text-slate-900 tracking-tight', className)
+        clsx('text-base sm:text-lg font-bold text-stone-900 dark:text-slate-100 tracking-tight', className)
       )}
       {...props}
     >

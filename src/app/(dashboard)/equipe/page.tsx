@@ -33,10 +33,10 @@ export default async function EquipePage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-slate-100 tracking-tight">
           Équipe & Rôles
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
           Contrôle strict des accès : les commerciaux ne voient ni les marges ni les paramètres sensibles.
         </p>
       </div>
@@ -45,13 +45,13 @@ export default async function EquipePage() {
         {/* Liste des collaborateurs */}
         <div className="lg:col-span-2 space-y-3">
           <Card>
-            <CardHeader className="border-b border-slate-100 pb-3">
-              <CardTitle className="text-sm font-bold text-slate-800">
+            <CardHeader className="border-b border-stone-100 dark:border-slate-800 pb-3">
+              <CardTitle className="text-sm font-bold text-stone-800 dark:text-slate-200">
                 Collaborateurs actifs ({members.length})
               </CardTitle>
             </CardHeader>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100 dark:divide-slate-800">
               {members.map((member: any) => {
                 const roleConfig = roleLabels[member.role] || roleLabels.salesperson;
                 const Icon = roleConfig.icon;
@@ -60,11 +60,11 @@ export default async function EquipePage() {
                   <div key={member.id} className="py-3.5 flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900">{member.full_name}</span>
+                        <span className="font-bold text-sm text-stone-900 dark:text-slate-100">{member.full_name}</span>
                         <Badge variant={roleConfig.variant}>{roleConfig.label}</Badge>
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5">{member.email}</p>
-                      <p className="text-[11px] text-slate-400 mt-1 italic">{roleConfig.desc}</p>
+                      <p className="text-xs text-stone-500 dark:text-slate-400 mt-0.5">{member.email}</p>
+                      <p className="text-[11px] text-stone-400 dark:text-slate-500 mt-1 italic">{roleConfig.desc}</p>
                     </div>
                   </div>
                 );
@@ -76,9 +76,9 @@ export default async function EquipePage() {
         {/* Formulaire d'ajout collaborateur */}
         <div>
           <Card className="shadow-sm">
-            <CardHeader className="border-b border-slate-100 pb-3">
-              <CardTitle className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-blue-700" />
+            <CardHeader className="border-b border-stone-100 dark:border-slate-800 pb-3">
+              <CardTitle className="text-sm font-bold text-stone-800 dark:text-slate-200 flex items-center gap-2">
+                <UserCheck className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                 Ajouter un collaborateur
               </CardTitle>
             </CardHeader>
@@ -106,12 +106,12 @@ export default async function EquipePage() {
               />
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300">
                   Rôle attribué *
                 </label>
                 <select
                   name="role"
-                  className="w-full h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="w-full h-11 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-3 text-xs text-stone-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40"
                   required
                   defaultValue="salesperson"
                 >

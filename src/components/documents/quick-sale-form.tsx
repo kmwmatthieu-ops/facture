@@ -60,61 +60,42 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
         }
         if (parsed.clientId) setClientId(parsed.clientId);
         if (parsed.saleType) setSaleType(parsed.saleType);
-        if (parsed.notes) setNotes(parsed.notes);
       }
     } catch {
-      // ignore
+      // Ignorer si localStorage désactivé
     }
   }, []);
 
-  // Sauvegarde automatique du brouillon
+  // Sauvegarde automatique du brouillon en local
   useEffect(() => {
     try {
-      if (items.some(it => it.description || it.unit_price > 0)) {
-        localStorage.setItem(
-          'im_quick_sale_draft',
-          JSON.stringify({ items, clientId, saleType, notes })
-        );
-      }
+      localStorage.setItem('im_quick_sale_draft', JSON.stringify({
+        items,
+        clientId,
+        saleType,
+        updatedAt: Date.now(),
+      }));
     } catch {
-      // ignore
+      // Quota dépassé ou navigation privée
     }
-  }, [items, clientId, saleType, notes]);
+  }, [items, clientId, saleType]);
 
-  const handleClearDraft = () => {
-    try {
-      localStorage.removeItem('im_quick_sale_draft');
-      setItems([{ product_id: null, description: '', quantity: 1, unit: 'unité', unit_price: 0 }]);
-      setNotes('');
-    } catch {
-      // ignore
-    }
-  };
+  // Calculs automatiques
+  const totalHT = items.reduce((sum, it) => sum + (Number(it.quantity) || 0) * (Number(it.unit_price) || 0), 0);
+  const taxAmount = Math.round(totalHT * (taxRate / 100));
+  const totalTTC = totalHT + taxAmount;
+  const remainingBalance = saleType === 'cash' ? 0 : Math.max(0, totalTTC - (Number(initialPayment) || 0));
 
-  // Calculs en temps réel
-  const subtotal = items.reduce((acc, item) => acc + (Math.max(0, item.quantity) * Math.max(0, item.unit_price)), 0);
-  const taxAmount = Math.round(subtotal * (taxRate / 100));
-  const totalTTC = subtotal + taxAmount;
-  const remainingBalance = saleType === 'cash' ? 0 : Math.max(0, totalTTC - initialPayment);
-
-  // Calcul de la date d'échéance
   const getDueDate = () => {
-    if (saleType === 'cash') return formatDateIso();
     const d = new Date();
-    d.setDate(d.getDate() + dueDays);
-    return formatDateIso(d);
+    d.setDate(d.getDate() + (saleType === 'cash' ? 0 : dueDays));
+    return d.toISOString().split('T')[0];
   };
 
   const handleAddItem = () => {
     setItems(prev => [
       ...prev,
-      {
-        product_id: null,
-        description: '',
-        quantity: 1,
-        unit: 'unité',
-        unit_price: 0,
-      },
+      { product_id: null, description: '', quantity: 1, unit: 'unité', unit_price: 0 },
     ]);
   };
 
@@ -182,15 +163,13 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
     };
 
     startTransition(async () => {
-      const res = await createSaleAction(payload as any);
+      const res = await createSaleAction(payload);
       if (res.error) {
         setError(res.error);
       } else if (res.document) {
         try {
           localStorage.removeItem('im_quick_sale_draft');
-        } catch {
-          // ignore
-        }
+        } catch {}
         router.push(`/documents/${res.document.id}`);
       }
     });
@@ -199,7 +178,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700 border border-red-200">
+        <div className="rounded-xl bg-red-50 dark:bg-red-950/40 p-3 text-xs font-semibold text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60">
           {error}
         </div>
       )}
@@ -207,10 +186,10 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
       {/* 1. SÉLECTION OU CRÉATION CLIENT RAPIDE */}
       <Card>
         <div className="flex items-center justify-between mb-2">
-          <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <label className="text-xs font-bold text-stone-700 dark:text-slate-300 uppercase tracking-wider">
             1. Client destinataire *
           </label>
-          <Link href="/clients/new" className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
+          <Link href="/clients/new" className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
             <UserPlus className="h-3.5 w-3.5" /> + Créer client en 10s
           </Link>
         </div>
@@ -218,7 +197,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
         <select
           value={clientId}
           onChange={e => setClientId(e.target.value)}
-          className="w-full h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full h-11 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-3 text-sm text-stone-900 dark:text-slate-100 font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40"
           required
         >
           {clients.map(c => (
@@ -231,8 +210,8 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
 
       {/* 2. LIGNES D'ARTICLES OU LIGNES LIBRES */}
       <Card className="space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+        <div className="flex items-center justify-between border-b border-stone-200/80 dark:border-slate-800 pb-2">
+          <label className="text-xs font-bold text-stone-700 dark:text-slate-300 uppercase tracking-wider">
             2. Articles & Lignes de vente *
           </label>
           <Button
@@ -248,13 +227,13 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
 
         <div className="space-y-3">
           {items.map((item, index) => (
-            <div key={index} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div key={index} className="p-3 rounded-xl bg-stone-100/70 dark:bg-slate-900/60 border border-stone-200/80 dark:border-slate-800 space-y-2">
               <div className="flex items-center gap-2">
                 {/* Raccourci Catalogue */}
                 <select
                   value={item.product_id || ''}
                   onChange={e => handleSelectProduct(index, e.target.value)}
-                  className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 font-medium flex-1"
+                  className="h-9 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-2 text-xs text-stone-700 dark:text-slate-300 font-medium flex-1"
                 >
                   <option value="">Sélectionner dans le catalogue (ou saisir libre)...</option>
                   {products.map(p => (
@@ -268,7 +247,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(index)}
-                    className="p-2 text-slate-400 hover:text-red-600 transition-colors"
+                    className="p-2 text-stone-400 hover:text-red-600 dark:text-slate-500 dark:hover:text-red-400 transition-colors"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -281,7 +260,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                     placeholder="Description de la ligne..."
                     value={item.description}
                     onChange={e => handleUpdateItem(index, 'description', e.target.value)}
-                    className="w-full h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
+                    className="w-full h-10 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-3 text-xs text-stone-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
                     required
                   />
                 </div>
@@ -292,7 +271,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                     placeholder="Qté"
                     value={item.quantity || ''}
                     onChange={e => handleUpdateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
-                    className="w-full h-10 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 text-center font-mono focus:outline-none focus:border-blue-600"
+                    className="w-full h-10 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-2 text-xs text-stone-900 dark:text-slate-100 text-center font-mono focus:outline-none focus:border-blue-600"
                     required
                   />
                 </div>
@@ -303,17 +282,17 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                       placeholder="Prix unit. FCFA"
                       value={item.unit_price || ''}
                       onChange={e => handleUpdateItem(index, 'unit_price', parseInt(e.target.value, 10) || 0)}
-                      className="w-full h-10 rounded-lg border border-slate-300 bg-white pl-3 pr-12 text-xs text-slate-900 text-right font-mono font-bold focus:outline-none focus:border-blue-600"
+                      className="w-full h-10 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] pl-3 pr-12 text-xs text-stone-900 dark:text-slate-100 text-right font-mono font-bold focus:outline-none focus:border-blue-600"
                       required
                     />
-                    <span className="absolute right-2 top-2.5 text-[10px] text-slate-400 font-bold">
+                    <span className="absolute right-2 top-2.5 text-[10px] text-stone-400 dark:text-slate-500 font-bold">
                       FCFA
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="text-right text-xs font-bold text-slate-700 font-mono">
+              <div className="text-right text-xs font-bold text-stone-700 dark:text-slate-300 font-mono">
                 Sous-total ligne : {formatFCFA(item.quantity * item.unit_price)}
               </div>
             </div>
@@ -321,9 +300,9 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
         </div>
       </Card>
 
-      {/* 3. TYPE DE VÈNTE : COMPTANT OU CRÉDIT */}
+      {/* 3. TYPE DE VENTE : COMPTANT OU CRÉDIT */}
       <Card className="space-y-4">
-        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+        <label className="text-xs font-bold text-stone-700 dark:text-slate-300 uppercase tracking-wider block">
           3. Modalité de vente & Règlement *
         </label>
 
@@ -333,14 +312,14 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
             onClick={() => setSaleType('cash')}
             className={`p-4 rounded-xl border-2 text-left transition-all ${
               saleType === 'cash'
-                ? 'border-emerald-600 bg-emerald-50/50 text-emerald-950 shadow-sm'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-200 shadow-sm'
+                : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-stone-600 dark:text-slate-400 hover:border-stone-300'
             }`}
           >
             <div className="flex items-center gap-2 font-black text-sm">
-              <Banknote className="h-4 w-4 text-emerald-600" /> Vente au comptant
+              <Banknote className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Vente au comptant
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-1">
               Paiement intégral immédiat au comptoir. Solde à 0.
             </p>
           </button>
@@ -350,14 +329,14 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
             onClick={() => setSaleType('credit')}
             className={`p-4 rounded-xl border-2 text-left transition-all ${
               saleType === 'credit'
-                ? 'border-blue-600 bg-blue-50/50 text-blue-950 shadow-sm'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-blue-950 dark:text-blue-200 shadow-sm'
+                : 'border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-stone-600 dark:text-slate-400 hover:border-stone-300'
             }`}
           >
             <div className="flex items-center gap-2 font-black text-sm">
-              <Clock className="h-4 w-4 text-blue-600" /> Vente à crédit
+              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" /> Vente à crédit
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-1">
               Échéance fixée, avec ou sans acompte immédiat.
             </p>
           </button>
@@ -365,8 +344,8 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
 
         {/* Détails du mode de règlement */}
         {saleType === 'cash' ? (
-          <div className="pt-2 border-t border-slate-100">
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <div className="pt-2 border-t border-stone-200/80 dark:border-slate-800">
+            <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300 mb-1.5">
               Mode d'encaissement immédiat
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -383,8 +362,8 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                   onClick={() => setPaymentMethod(m.id as any)}
                   className={`py-2 px-1 text-center rounded-lg text-xs font-bold border transition-colors ${
                     paymentMethod === m.id
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-stone-700 dark:text-slate-300 border-stone-200/80 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-700'
                   }`}
                 >
                   {m.label}
@@ -393,9 +372,9 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
             </div>
           </div>
         ) : (
-          <div className="space-y-3 pt-2 border-t border-slate-100">
+          <div className="space-y-3 pt-2 border-t border-stone-200/80 dark:border-slate-800">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300 mb-1.5">
                 Délai d'échéance du crédit
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -412,7 +391,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
                     className={`py-2 text-center rounded-lg text-xs font-bold border transition-colors ${
                       dueDays === d.days
                         ? 'bg-blue-700 text-white border-blue-700'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        : 'bg-white dark:bg-slate-800 text-stone-700 dark:text-slate-300 border-stone-200/80 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-700'
                     }`}
                   >
                     {d.label}
@@ -431,13 +410,13 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
               />
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300">
                   Mode de règlement de l'acompte
                 </label>
                 <select
                   value={paymentMethod}
                   onChange={e => setPaymentMethod(e.target.value as any)}
-                  className="w-full h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900"
+                  className="w-full h-11 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#12151B] px-3 text-xs text-stone-900 dark:text-slate-100"
                 >
                   <option value="cash">Espèces</option>
                   <option value="airtel_money">Airtel Money</option>
@@ -452,7 +431,7 @@ export function QuickSaleForm({ clients, products, preselectedClientId }: QuickS
       </Card>
 
       {/* 4. TOTAL & SOUMISSION */}
-      <Card className="bg-slate-900 text-white p-5 space-y-4">
+      <Card className="bg-slate-900 dark:bg-[#0D1117] text-white p-5 space-y-4 border-slate-800">
         <div className="flex justify-between items-baseline border-b border-slate-800 pb-3">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Total net à payer

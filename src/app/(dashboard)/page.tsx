@@ -31,7 +31,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Bannière d'accueil & Règle d'or */}
-      <div className="rounded-2xl bg-gradient-to-r from-blue-900 to-blue-800 text-white p-5 sm:p-6 shadow-md">
+      <div className="rounded-2xl bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-5 sm:p-6 shadow-md border border-blue-700/40">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-700/80 px-3 py-1 text-xs font-semibold text-blue-100">
@@ -68,15 +68,15 @@ export default async function DashboardPage() {
         {/* Total Créances en cours */}
         <Card className="border-l-4 border-l-red-600 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-stone-500 dark:text-slate-400 uppercase tracking-wider">
               Créances à recouvrer
             </span>
-            <AlertCircle className="h-4 w-4 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
           </div>
-          <div className="text-2xl font-black text-red-600 mt-2">
+          <div className="text-2xl font-black text-red-600 dark:text-red-400 mt-2">
             {formatFCFA(totalImpayes)}
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-1">
             {clientsDebiteurs.length} client(s) avec des factures en attente
           </p>
         </Card>
@@ -84,15 +84,15 @@ export default async function DashboardPage() {
         {/* Fichier clients */}
         <Card className="border-l-4 border-l-blue-600 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-stone-500 dark:text-slate-400 uppercase tracking-wider">
               Clients enregistrés
             </span>
-            <Users className="h-4 w-4 text-blue-600" />
+            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-2">
+          <div className="text-2xl font-black text-stone-900 dark:text-slate-100 mt-2">
             {clients.length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
+          <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-1">
             Création en 10s avec détection de doublons
           </p>
         </Card>
@@ -101,24 +101,24 @@ export default async function DashboardPage() {
         <Card className="border-l-4 border-l-emerald-600 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-xs font-bold text-stone-500 dark:text-slate-400 uppercase tracking-wider">
                 Fin de journée comptable
               </span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <div className="text-xl font-black text-slate-900 mt-2">
+            <div className="text-xl font-black text-stone-900 dark:text-slate-100 mt-2">
               {formatFCFA(totalCollected)}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-stone-500 dark:text-slate-400 mt-0.5">
               Encaissé au comptoir sur {formatFCFA(totalInvoiced)} facturés
             </p>
           </div>
 
-          <div className="pt-3 mt-2 border-t border-slate-100">
+          <div className="pt-3 mt-2 border-t border-stone-200/80 dark:border-slate-800">
             <a
               href="/api/exports/sales"
               download
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
             >
               <Download className="h-3.5 w-3.5" />
               Télécharger export CSV Excel
@@ -134,29 +134,29 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Principaux débiteurs */}
         <Card>
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-            <h2 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-600" />
+          <div className="flex items-center justify-between border-b border-stone-200/80 dark:border-slate-800 pb-3 mb-3">
+            <h2 className="font-bold text-sm text-stone-900 dark:text-slate-100 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
               Clients avec solde dû (Recouvrement)
             </h2>
-            <Link href="/creances" className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
+            <Link href="/creances" className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
               Voir tout <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-stone-100 dark:divide-slate-800">
             {clientsDebiteurs.slice(0, 5).map((client: any) => (
               <div key={client.id || client.client_id} className="py-2.5 flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-xs text-slate-900">{client.name || client.client_name}</span>
-                  <p className="text-[11px] text-slate-500">{client.phone || client.client_phone}</p>
+                  <span className="font-bold text-xs text-stone-900 dark:text-slate-100">{client.name || client.client_name}</span>
+                  <p className="text-[11px] text-stone-500 dark:text-slate-400">{client.phone || client.client_phone}</p>
                 </div>
                 <div className="text-right">
-                  <span className="font-black text-xs text-red-600">{formatFCFA(client.total_due)}</span>
+                  <span className="font-black text-xs text-red-600 dark:text-red-400">{formatFCFA(client.total_due)}</span>
                   <Link
                     href={`https://wa.me/${(client.phone || '').replace(/[^0-9]/g, '')}`}
                     target="_blank"
-                    className="block text-[10px] font-bold text-emerald-700 hover:underline"
+                    className="block text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                   >
                     Relancer WhatsApp
                   </Link>
@@ -165,7 +165,7 @@ export default async function DashboardPage() {
             ))}
 
             {clientsDebiteurs.length === 0 && (
-              <div className="py-6 text-center text-xs text-slate-500">
+              <div className="py-6 text-center text-xs text-stone-500 dark:text-slate-400">
                 Aucun impayé enregistré actuellement.
               </div>
             )}
@@ -174,41 +174,41 @@ export default async function DashboardPage() {
 
         {/* Parcours clés rapides */}
         <Card>
-          <h2 className="font-bold text-sm text-slate-900 border-b border-slate-100 pb-3 mb-3">
+          <h2 className="font-bold text-sm text-stone-900 dark:text-slate-100 border-b border-stone-200/80 dark:border-slate-800 pb-3 mb-3">
             Parcours rapides & Règle d'or
           </h2>
           <div className="space-y-2.5">
             <Link
               href="/documents/new"
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition-colors"
+              className="flex items-center justify-between p-3 rounded-xl border border-stone-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition-colors"
             >
               <div>
-                <span className="font-bold text-xs text-slate-900 block">1. Vente au comptoir (&lt; 1 min)</span>
-                <span className="text-[11px] text-slate-500">Vente comptant ou à crédit avec acompte et échéance</span>
+                <span className="font-bold text-xs text-stone-900 dark:text-slate-100 block">1. Vente au comptoir (&lt; 1 min)</span>
+                <span className="text-[11px] text-stone-500 dark:text-slate-400">Vente comptant ou à crédit avec acompte et échéance</span>
               </div>
-              <ArrowUpRight className="h-4 w-4 text-emerald-600" />
+              <ArrowUpRight className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </Link>
 
             <Link
               href="/clients/new"
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/30 transition-colors"
+              className="flex items-center justify-between p-3 rounded-xl border border-stone-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-colors"
             >
               <div>
-                <span className="font-bold text-xs text-slate-900 block">2. Nouveau client express (&lt; 10s)</span>
-                <span className="text-[11px] text-slate-500">Nom + Téléphone avec détection instantanée de doublon</span>
+                <span className="font-bold text-xs text-stone-900 dark:text-slate-100 block">2. Nouveau client express (&lt; 10s)</span>
+                <span className="text-[11px] text-stone-500 dark:text-slate-400">Nom + Téléphone avec détection instantanée de doublon</span>
               </div>
-              <ArrowUpRight className="h-4 w-4 text-blue-600" />
+              <ArrowUpRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </Link>
 
             <Link
               href="/creances"
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/30 transition-colors"
+              className="flex items-center justify-between p-3 rounded-xl border border-stone-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-amber-500 dark:hover:border-amber-500 hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors"
             >
               <div>
-                <span className="font-bold text-xs text-slate-900 block">3. Relance des impayés</span>
-                <span className="text-[11px] text-slate-500">Bouton WhatsApp 1-clic avec message poli prérempli</span>
+                <span className="font-bold text-xs text-stone-900 dark:text-slate-100 block">3. Relance des impayés</span>
+                <span className="text-[11px] text-stone-500 dark:text-slate-400">Bouton WhatsApp 1-clic avec message poli prérempli</span>
               </div>
-              <ArrowUpRight className="h-4 w-4 text-amber-600" />
+              <ArrowUpRight className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </Link>
           </div>
         </Card>

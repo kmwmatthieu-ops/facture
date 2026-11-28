@@ -57,14 +57,14 @@ export function QuickClientForm({ onSuccess, standalone = false }: QuickClientFo
   return (
     <form onSubmit={handleSubmit} className="space-y-3.5">
       {error && (
-        <div className="rounded-lg bg-red-50 p-2.5 text-xs font-semibold text-red-700 border border-red-200">
+        <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-2.5 text-xs font-semibold text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60">
           {error}
         </div>
       )}
 
       {duplicateWarning && (
-        <div className="rounded-lg bg-amber-50 p-2.5 text-xs font-medium text-amber-900 border border-amber-300 flex items-start gap-2">
-          <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 p-2.5 text-xs font-medium text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800/60 flex items-start gap-2">
+          <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <span>{duplicateWarning}</span>
         </div>
       )}
@@ -92,12 +92,12 @@ export function QuickClientForm({ onSuccess, standalone = false }: QuickClientFo
         <button
           type="button"
           onClick={() => setShowOptionalFields(true)}
-          className="text-xs font-semibold text-blue-700 hover:text-blue-800 underline block"
+          className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 underline block"
         >
           + Ajouter adresse, email ou NIF/RCCM (facultatif)
         </button>
       ) : (
-        <div className="space-y-3 pt-2 border-t border-slate-200 animate-fadeIn">
+        <div className="space-y-3 pt-2 border-t border-stone-200/80 dark:border-slate-800 animate-fadeIn">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Email"

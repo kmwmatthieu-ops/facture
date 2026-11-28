@@ -44,10 +44,10 @@ export default async function MonComptePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       <div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-slate-100 tracking-tight">
           Mon Compte & Sécurité
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+        <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400 mt-1">
           Gérez vos identifiants de connexion, votre mot de passe et vos informations personnelles.
         </p>
       </div>

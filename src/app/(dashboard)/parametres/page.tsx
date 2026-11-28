@@ -30,10 +30,10 @@ export default async function ParametresPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-slate-100 tracking-tight">
           Paramètres de l'entreprise
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
           Identifiants professionnels, coordonnées de règlement (Mobile Money, RIB) et mentions légales.
         </p>
       </div>
@@ -41,9 +41,9 @@ export default async function ParametresPage() {
       <form action={updateCompanySettings} className="space-y-6">
         {/* Identité & Coordonnées */}
         <Card>
-          <CardHeader className="border-b border-slate-100 pb-3 flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-blue-700" />
-            <CardTitle className="text-sm font-bold text-slate-800">
+          <CardHeader className="border-b border-stone-100 dark:border-slate-800 pb-3 flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+            <CardTitle className="text-sm font-bold text-stone-800 dark:text-slate-200">
               Identité de l'entreprise & Fiscalité
             </CardTitle>
           </CardHeader>
@@ -102,9 +102,9 @@ export default async function ParametresPage() {
 
         {/* Coordonnées de règlement (Mobile Money & Banque) */}
         <Card>
-          <CardHeader className="border-b border-slate-100 pb-3 flex items-center gap-2">
-            <Smartphone className="h-4 w-4 text-emerald-700" />
-            <CardTitle className="text-sm font-bold text-slate-800">
+          <CardHeader className="border-b border-stone-100 dark:border-slate-800 pb-3 flex items-center gap-2">
+            <Smartphone className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+            <CardTitle className="text-sm font-bold text-stone-800 dark:text-slate-200">
               Coordonnées de règlement (affichées sur les documents)
             </CardTitle>
           </CardHeader>
@@ -143,15 +143,15 @@ export default async function ParametresPage() {
         </Card>
 
         {/* Rappel réglementaire Option A */}
-        <Card className="border-amber-200 bg-amber-50/50">
+        <Card className="border-amber-300/80 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-900 space-y-1">
+            <ShieldCheck className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-amber-900 dark:text-amber-200 space-y-1">
               <p className="font-bold">Mention obligatoire sur tous les documents de vente :</p>
-              <p className="italic font-mono bg-white/80 p-2 rounded border border-amber-200">
+              <p className="italic font-mono bg-white/80 dark:bg-[#12151B] p-2 rounded border border-amber-200 dark:border-amber-800/60 text-stone-900 dark:text-slate-100">
                 « Document de gestion — Ne constitue pas une facture électronique normalisée DGI »
               </p>
-              <p className="text-[11px] text-amber-800">
+              <p className="text-[11px] text-amber-800 dark:text-amber-300">
                 Conformément à l'Option A, cette mention est imprimée automatiquement sur chaque document pour protéger votre entreprise.
               </p>
             </div>

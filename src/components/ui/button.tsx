@@ -14,10 +14,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     
     const variants = {
       primary: 'bg-blue-700 text-white hover:bg-blue-800 shadow-sm',
-      secondary: 'bg-slate-200 text-slate-800 hover:bg-slate-300',
-      outline: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-sm',
+      secondary: 'bg-stone-200 text-stone-800 hover:bg-stone-300 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+      outline: 'border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 shadow-sm',
       danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
-      ghost: 'text-slate-600 hover:bg-slate-100',
+      ghost: 'text-stone-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800',
     };
 
     const sizes = {
