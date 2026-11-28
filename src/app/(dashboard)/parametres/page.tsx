@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { getCompanySettings, updateCompanySettings } from './actions';
 import { Building2, Smartphone, Landmark, ShieldCheck } from 'lucide-react';
 import { DangerZone } from '@/components/settings/danger-zone';
+import { InvoiceTemplateSettings } from '@/components/settings/invoice-template-settings';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function ParametresPage() {
@@ -159,10 +160,13 @@ export default async function ParametresPage() {
 
         <div className="flex justify-end">
           <Button type="submit" className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-8">
-            Enregistrer les paramètres
+            Enregistrer les coordonnées
           </Button>
         </div>
       </form>
+
+      {/* MODÈLES DE FACTURE & SCAN PHYSIQUE PRÉ-IMPRIMÉ */}
+      <InvoiceTemplateSettings initialSettings={company} />
 
       {/* ZONE DE DANGER : EXPORT ARCHIVE & SUPPRESSION DIFFÉRÉE (30 JOURS) */}
       <DangerZone

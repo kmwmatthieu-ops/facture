@@ -31,7 +31,7 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="hidden lg:flex w-64 flex-col border-r border-slate-200 bg-white min-h-[calc(100vh-4rem)] p-4">
+    <aside className="hidden lg:flex w-64 flex-col border-r border-stone-200/80 bg-[#FCFAF7] dark:border-slate-800 dark:bg-[#181D24] min-h-[calc(100vh-4rem)] p-4 transition-colors">
       <nav className="space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -43,11 +43,11 @@ export function Sidebar() {
               className={clsx(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors',
                 isActive
-                  ? 'bg-blue-50 text-blue-700 font-bold'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-stone-200/80 text-stone-900 font-bold dark:bg-blue-900/40 dark:text-blue-300'
+                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
               )}
             >
-              <Icon className={clsx('h-4 w-4 shrink-0', isActive ? 'text-blue-700' : 'text-slate-400')} />
+              <Icon className={clsx('h-4 w-4 shrink-0', isActive ? 'text-blue-800 dark:text-blue-400' : 'text-stone-400 dark:text-slate-400')} />
               {item.label}
             </Link>
           );
@@ -55,12 +55,12 @@ export function Sidebar() {
       </nav>
 
       {/* Rappel réglementaire Option A */}
-      <div className="mt-auto rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-900 space-y-1">
-        <div className="flex items-center gap-1.5 font-bold text-amber-950">
-          <ShieldAlert className="h-4 w-4 text-amber-700 shrink-0" />
+      <div className="mt-auto rounded-xl border border-amber-300/80 bg-amber-50/80 dark:border-amber-900/50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+        <div className="flex items-center gap-1.5 font-bold text-amber-950 dark:text-amber-100">
+          <ShieldAlert className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" />
           Réglementation Gabon
         </div>
-        <p className="leading-tight text-amber-800">
+        <p className="leading-tight text-amber-800 dark:text-amber-300">
           Documents de gestion commerciale interne. Non certifiés DGI.
         </p>
       </div>

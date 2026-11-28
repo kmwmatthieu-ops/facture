@@ -3,8 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Thème clair : Fond beige lin/sable doux pour reposer les yeux (fini le blanc agressif) */
+  --background: #F5F2EB;
+  --foreground: #1E252B;
+  --card-bg: #FCFAF7;
+  --card-border: #E5DEC9;
+  --muted-text: #667085;
+}
+
+.dark {
+  /* Thème sombre feutré : ardoise douce et reposante */
+  --background: #111418;
+  --foreground: #ECECE6;
+  --card-bg: #181D24;
+  --card-border: #27313F;
+  --muted-text: #98A2B3;
 }
 
 body {
@@ -12,6 +25,7 @@ body {
   background: var(--background);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Scrollbars discrètes */
@@ -22,4 +36,7 @@ body {
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 3px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
 }

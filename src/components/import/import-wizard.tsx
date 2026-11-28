@@ -299,29 +299,42 @@ export function ImportWizard({ initialBatches, userRole = 'owner' }: ImportWizar
 
       {/* ÉTAPE 1 : CHOIX DU FICHIER */}
       {step === 1 && (
-        <Card className="p-6 space-y-6">
+        <Card className="p-6 space-y-6 border-stone-200/80 bg-[#FCFAF7] dark:border-slate-800 dark:bg-[#181D24]">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h2 className="text-base font-black text-slate-900 tracking-tight">
-                Importer vos clients & créances en cours (Google Sheets / Excel)
+              <h2 className="text-base font-black text-stone-900 dark:text-slate-100 tracking-tight">
+                Importer vos clients & créances en cours (Excel / Google Sheets)
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Importez votre fichier existant pour créer les clients et leurs soldes d'ouverture sans ressaisie.
+              <p className="text-xs text-stone-500 dark:text-slate-400 mt-1">
+                Importez votre fichier existant pour créer vos clients et leurs soldes d'ouverture sans ressaisie.
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={downloadTemplate}
-              className="gap-2 text-xs border-slate-300 text-slate-700 hover:bg-slate-50 shrink-0"
-            >
-              <Download className="h-4 w-4 text-blue-700" />
-              Télécharger le modèle CSV
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={downloadTemplate}
+                className="gap-2 text-xs border-stone-300 text-stone-800 hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Download className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                Télécharger modèle (Excel / CSV)
+              </Button>
+            </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center bg-slate-50 hover:bg-blue-50/50 hover:border-blue-400 transition-colors">
+          {/* Explication pédagogique CSV vs Excel */}
+          <div className="rounded-xl border border-blue-200 bg-blue-50/70 dark:border-blue-900/40 dark:bg-blue-950/20 p-3 text-xs text-blue-900 dark:text-blue-300 space-y-1">
+            <p className="font-bold flex items-center gap-1.5">
+              <HelpCircle className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+              Pourquoi ce modèle au format CSV compatible Excel ?
+            </p>
+            <p className="text-[11px] leading-relaxed text-blue-800 dark:text-blue-200">
+              Le format CSV encodé en UTF-8 avec séparateur point-virgule (<strong>;</strong>) s'ouvre directement avec <strong>Microsoft Excel</strong>, <strong>Google Sheets</strong> et LibreOffice. C'est le standard mondial le plus fiable pour garantir que vos numéros de téléphone (ex. <em>077889900</em>) et montants en FCFA ne soient jamais tronqués par les formules Excel.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border-2 border-dashed border-stone-300 dark:border-slate-700 p-8 text-center bg-stone-50/60 dark:bg-slate-900/40 hover:bg-amber-50/30 hover:border-amber-400 transition-colors">
             <input
               type="file"
               id="file-upload"
@@ -330,14 +343,14 @@ export function ImportWizard({ initialBatches, userRole = 'owner' }: ImportWizar
               className="hidden"
             />
             <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center justify-center">
-              <div className="h-14 w-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3 shadow-inner">
+              <div className="h-14 w-14 rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex items-center justify-center mb-3 shadow-inner">
                 <UploadCloud className="h-8 w-8" />
               </div>
-              <p className="text-sm font-bold text-slate-900">
-                Cliquez pour choisir votre fichier CSV ou glissez-le ici
+              <p className="text-sm font-bold text-stone-900 dark:text-slate-100">
+                Cliquez pour choisir votre fichier Excel/CSV ou glissez-le ici
               </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Fichiers acceptés : export Google Sheets (CSV), Excel CSV (.csv). Séparateur point-virgule ou virgule.
+              <p className="text-xs text-stone-500 dark:text-slate-400 mt-1">
+                Fichiers acceptés : export Google Sheets (CSV), Excel (.csv). Séparateur point-virgule ou virgule.
               </p>
             </label>
           </div>

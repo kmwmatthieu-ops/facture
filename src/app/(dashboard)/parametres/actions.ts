@@ -20,6 +20,10 @@ const mockCompany = {
   moov_money: '+241 66 33 44 55',
   bank_name: 'BGFIBank Gabon',
   bank_iban: 'GA39 2000 1000 0012 3456 7890 123',
+  default_template: 'modern_clean' as 'modern_clean' | 'compact_receipt' | 'corporate_pro' | 'scanned_physical',
+  scanned_paper_url: null as string | null,
+  paper_top_margin: 120,
+  print_with_bg: true,
   deletion_status: 'active' as 'active' | 'pending_deletion' | 'purged',
   deletion_requested_at: null as string | null,
   deletion_effective_at: null as string | null,
@@ -217,5 +221,33 @@ export async function cancelCompanyDeletionAction(
   return {
     success: true,
     message: "La demande de suppression de votre entreprise a été annulée. Votre compte reste pleinement actif.",
+  };
+}
+
+/**
+ * 3. CONFIGURATION DES TEMPLATES & SCAN PHYSIQUE
+ */
+export async function saveInvoiceTemplateSettingsAction(data: {
+  default_template: 'modern_clean' | 'compact_receipt' | 'corporate_pro' | 'scanned_physical';
+  scanned_paper_url?: string | null;
+  paper_top_margin?: number;
+  print_with_bg?: boolean;
+}): Promise<{ success: boolean; message: string }> {
+  mockCompany.default_template = data.default_template;
+  if (data.scanned_paper_url !== undefined) {
+    mockCompany.scanned_paper_url = data.scanned_paper_url;
+  }
+  if (data.paper_top_margin !== undefined) {
+    mockCompany.paper_top_margin = data.paper_top_margin;
+  }
+  if (data.print_with_bg !== undefined) {
+    mockCompany.print_with_bg = data.print_with_bg;
+  }
+
+  revalidatePath('/parametres');
+  revalidatePath('/documents');
+  return {
+    success: true,
+    message: 'Modèle de facture et paramètres d’impression mis à jour.',
   };
 }

@@ -1,0 +1,313 @@
+// Prisma Schema for Invoice Manager (Facture.ia)
+// African SMBs / Gabon Management Tool (FCFA)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  owner
+  accountant
+  salesperson
+}
+
+enum DocumentStatus {
+  draft
+  issued
+  partially_paid
+  paid
+  overdue
+  cancelled
+}
+
+enum SaleType {
+  cash
+  credit
+}
+
+enum PaymentMethod {
+  cash
+  airtel_money
+  moov_money
+  bank_transfer
+  check
+}
+
+enum BatchStatus {
+  completed
+  reverted
+}
+
+enum TemplateType {
+  modern_clean      // Style Gabon Moderne Sobre (par défaut)
+  compact_receipt   // Style Reçu de caisse / Bordereau A5
+  corporate_pro     // Style B2B Entreprise avec coordonnées bancaires & encadrés
+  scanned_physical  // Superposition sur scan physique ou papier pré-imprimé
+}
+
+model Company {
+  id               String            @id @default(uuid()) @db.Uuid
+  name             String
+  logoUrl          String?           @map("logo_url")
+  phone            String
+  email            String?
+  address          String?
+  city             String?           @default("Libreville")
+  nif              String?
+  rccm             String?
+  taxRegime        String?           @default("Simplifié") @map("tax_regime")
+  airtelMoney      String?           @map("airtel_money")
+  moovMoney        String?           @map("moov_money")
+  bankName         String?           @map("bank_name")
+  bankIban         String?           @map("bank_iban")
+  defaultTemplate  TemplateType      @default(modern_clean) @map("default_template")
+  scannedPaperUrl  String?           @map("scanned_paper_url")
+  paperTopMargin   Int               @default(120) @map("paper_top_margin") // marge en px pour en-tête physique
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  profiles         Profile[]
+  clients          Client[]
+  products         Product[]
+  documents        Document[]
+  payments         Payment[]
+  activityLogs     ActivityLog[]
+  importBatches    ImportBatch[]
+  documentCounters DocumentCounter[]
+  invoiceTemplates InvoiceTemplate[]
+
+  @@map("companies")
+}
+
+model Profile {
+  id          String         @id @default(uuid()) @db.Uuid
+  companyId   String         @map("company_id") @db.Uuid
+  fullName    String         @map("full_name")
+  phone       String?
+  role        Role
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  company     Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  clients     Client[]       @relation("CreatedClients")
+  documents   Document[]     @relation("CreatedDocuments")
+  payments    Payment[]      @relation("CreatedPayments")
+  createdBatches ImportBatch[] @relation("BatchCreator")
+  revertedBatches ImportBatch[] @relation("BatchReverter")
+  activityLogs ActivityLog[]
+
+  @@index([companyId])
+  @@index([role])
+  @@map("profiles")
+}
+
+model Client {
+  id            String        @id @default(uuid()) @db.Uuid
+  companyId     String        @map("company_id") @db.Uuid
+  name          String
+  phone         String
+  email         String?
+  address       String?
+  nifRccm       String?       @map("nif_rccm")
+  notes         String?
+  createdBy     String?       @map("created_by") @db.Uuid
+  importBatchId String?       @map("import_batch_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator       Profile?      @relation("CreatedClients", fields: [createdBy], references: [id], onDelete: SetNull)
+  importBatch   ImportBatch?  @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  documents     Document[]
+  payments      Payment[]
+
+  @@index([companyId])
+  @@index([companyId, phone])
+  @@index([importBatchId])
+  @@map("clients")
+}
+
+model Product {
+  id          String         @id @default(uuid()) @db.Uuid
+  companyId   String         @map("company_id") @db.Uuid
+  name        String
+  description String?
+  unit        String         @default("unité")
+  unitPrice   BigInt         @map("unit_price")
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  company     Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  items       DocumentItem[]
+
+  @@index([companyId])
+  @@map("products")
+}
+
+model DocumentCounter {
+  companyId  String   @map("company_id") @db.Uuid
+  docType    String   @default("FAC") @map("doc_type")
+  year       Int
+  lastNumber Int      @default(0) @map("last_number")
+
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, docType, year])
+  @@map("document_counters")
+}
+
+model Document {
+  id                      String         @id @default(uuid()) @db.Uuid
+  companyId               String         @map("company_id") @db.Uuid
+  documentNumber          String?        @map("document_number")
+  docType                 String         @default("sale_document") @map("doc_type") // 'sale_document' ou 'opening_balance'
+  status                  DocumentStatus @default(draft)
+  clientId                String         @map("client_id") @db.Uuid
+  saleType                SaleType       @map("sale_type")
+  issueDate               DateTime       @default(now()) @map("issue_date") @db.Date
+  dueDate                 DateTime       @map("due_date") @db.Date
+  totalHt                 BigInt         @default(0) @map("total_ht")
+  taxRate                 Decimal        @default(0.00) @map("tax_rate") @db.Decimal(5, 2)
+  taxAmount               BigInt         @default(0) @map("tax_amount")
+  totalTtc                BigInt         @default(0) @map("total_ttc")
+  notes                   String?
+  officialDgiRef          String?        @map("official_dgi_ref")
+  officialDgiAttachmentUrl String?       @map("official_dgi_attachment_url")
+  publicShareToken        String         @unique @default(uuid()) @map("public_share_token") @db.Uuid
+  shareTokenExpiresAt     DateTime?      @map("share_token_expires_at") @db.Timestamptz
+  templateType            TemplateType   @default(modern_clean) @map("template_type")
+  importBatchId           String?        @map("import_batch_id") @db.Uuid
+  createdBy               String         @map("created_by") @db.Uuid
+  issuedAt                DateTime?      @map("issued_at") @db.Timestamptz
+  cancelledAt             DateTime?      @map("cancelled_at") @db.Timestamptz
+  cancelReason            String?        @map("cancel_reason")
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  company                 Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  client                  Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  creator                 Profile        @relation("CreatedDocuments", fields: [createdBy], references: [id], onDelete: Restrict)
+  importBatch             ImportBatch?   @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  items                   DocumentItem[]
+  payments                Payment[]
+
+  @@index([companyId])
+  @@index([clientId])
+  @@index([companyId, status])
+  @@index([companyId, documentNumber])
+  @@index([publicShareToken])
+  @@index([importBatchId])
+  @@map("documents")
+}
+
+model DocumentItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  companyId   String    @map("company_id") @db.Uuid
+  documentId  String    @map("document_id") @db.Uuid
+  productId   String?   @map("product_id") @db.Uuid
+  description String
+  quantity    Decimal   @db.Decimal(10, 2)
+  unit        String    @default("unité")
+  unitPrice   BigInt    @map("unit_price")
+  totalPrice  BigInt    @map("total_price")
+  sortOrder   Int       @default(0) @map("sort_order")
+
+  document    Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([documentId])
+  @@map("document_items")
+}
+
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  companyId     String        @map("company_id") @db.Uuid
+  documentId    String        @map("document_id") @db.Uuid
+  clientId      String        @map("client_id") @db.Uuid
+  amount        BigInt
+  paymentMethod PaymentMethod @map("payment_method")
+  paymentDate   DateTime      @default(now()) @map("payment_date") @db.Date
+  reference     String?
+  notes         String?
+  createdBy     String        @map("created_by") @db.Uuid
+  isCancelled   Boolean       @default(false) @map("is_cancelled")
+  cancelledAt   DateTime?     @map("cancelled_at") @db.Timestamptz
+  cancelReason  String?       @map("cancel_reason")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  document      Document      @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  creator       Profile       @relation("CreatedPayments", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([companyId])
+  @@index([documentId])
+  @@index([clientId])
+  @@map("payments")
+}
+
+model ImportBatch {
+  id                    String      @id @default(uuid()) @db.Uuid
+  companyId             String      @map("company_id") @db.Uuid
+  createdBy             String      @map("created_by") @db.Uuid
+  fileName              String      @map("file_name")
+  clientsCreatedCount   Int         @default(0) @map("clients_created_count")
+  balancesImportedCount Int         @default(0) @map("balances_imported_count")
+  totalAmount           BigInt      @default(0) @map("total_amount")
+  status                BatchStatus @default(completed)
+  revertedAt            DateTime?   @map("reverted_at") @db.Timestamptz
+  revertedBy            String?     @map("reverted_by") @db.Uuid
+  createdAt             DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  company               Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator               Profile     @relation("BatchCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  reverter              Profile?    @relation("BatchReverter", fields: [revertedBy], references: [id], onDelete: SetNull)
+  clients               Client[]
+  documents             Document[]
+
+  @@index([companyId])
+  @@index([companyId, status])
+  @@map("import_batches")
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  companyId  String   @map("company_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id") @db.Uuid
+  details    Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       Profile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@map("activity_logs")
+}
+
+model InvoiceTemplate {
+  id            String       @id @default(uuid()) @db.Uuid
+  companyId     String       @map("company_id") @db.Uuid
+  name          String
+  templateType  TemplateType @default(modern_clean) @map("template_type")
+  scannedBgUrl  String?      @map("scanned_bg_url")
+  headerMarginTop Int        @default(120) @map("header_margin_top")
+  contentPadding  Int        @default(20) @map("content_padding")
+  isDefault     Boolean      @default(false) @map("is_default")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("invoice_templates")
+}

@@ -18,7 +18,7 @@ export function MobileNav() {
   ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 z-40 flex h-16 w-full items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur px-2 shadow-lg">
+    <nav className="lg:hidden fixed bottom-0 left-0 z-40 flex h-16 w-full items-center justify-around border-t border-stone-200/80 bg-[#FCFAF7]/95 dark:border-slate-800 dark:bg-[#181D24]/95 backdrop-blur px-2 shadow-lg transition-colors">
       {links.map((link) => {
         const Icon = link.icon;
         const isActive = pathname === link.href;
@@ -33,7 +33,7 @@ export function MobileNav() {
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-700 text-white shadow-md active:scale-95 transition-transform">
                 <PlusCircle className="h-6 w-6" />
               </div>
-              <span className="text-[10px] font-bold text-emerald-800 mt-1">Vente</span>
+              <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 mt-1">Vente</span>
             </Link>
           );
         }
@@ -44,10 +44,10 @@ export function MobileNav() {
             href={link.href}
             className={clsx(
               'flex flex-col items-center justify-center py-1 px-2 text-[10px] font-medium transition-colors',
-              isActive ? 'text-blue-700 font-bold' : 'text-slate-500 hover:text-slate-900'
+              isActive ? 'text-blue-800 dark:text-blue-400 font-bold' : 'text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-slate-100'
             )}
           >
-            <Icon className={clsx('h-5 w-5 mb-0.5', isActive ? 'text-blue-700' : 'text-slate-400')} />
+            <Icon className={clsx('h-5 w-5 mb-0.5', isActive ? 'text-blue-800 dark:text-blue-400' : 'text-stone-400 dark:text-slate-400')} />
             {link.label}
           </Link>
         );
